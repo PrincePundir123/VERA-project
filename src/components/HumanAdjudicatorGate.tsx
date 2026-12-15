@@ -25,6 +25,7 @@ import type {
   GatePolicyEvaluation,
   MarketId,
   RedTeamFinding,
+  RegulatorPersona,
 } from "@/types/launchgate";
 
 interface HumanAdjudicatorGateProps {
@@ -41,6 +42,7 @@ interface HumanAdjudicatorGateProps {
   }) => void;
   policy: GatePolicyEvaluation;
   targetMarkets: MarketId[];
+  regulatorPersona: RegulatorPersona;
   onTelemetryTokens: (tokens: number) => void;
   lockPanelSlot?: React.ReactNode;
 }
@@ -58,6 +60,7 @@ interface FindingAdjudicationFormProps {
   onOpenCitation: (articleId: string, precedent?: EnforcementCase | null) => void;
   onNotify?: HumanAdjudicatorGateProps["onNotify"];
   targetMarkets: MarketId[];
+  regulatorPersona: RegulatorPersona;
   onTelemetryTokens: (tokens: number) => void;
 }
 
@@ -72,6 +75,7 @@ function FindingAdjudicationForm({
   onOpenCitation,
   onNotify,
   targetMarkets,
+  regulatorPersona,
   onTelemetryTokens,
 }: FindingAdjudicationFormProps) {
   const [activeTab, setActiveTab] = useState<JudgmentTab>("revise");
@@ -144,6 +148,7 @@ function FindingAdjudicationForm({
           finding: selectedFinding,
           founderDefense: defenseInput.trim(),
           targetMarkets,
+          regulatorPersona,
         }),
       });
       const data = (await res.json()) as AdjudicateResponse & { error?: string };
@@ -260,6 +265,7 @@ function FindingAdjudicationForm({
           action: "ESCALATE",
           finding: selectedFinding,
           targetMarkets,
+          regulatorPersona,
         }),
       });
       const data = (await res.json()) as AdjudicateResponse & { error?: string };
@@ -576,6 +582,7 @@ export function HumanAdjudicatorGate({
   onNotify,
   policy,
   targetMarkets,
+  regulatorPersona,
   onTelemetryTokens,
   lockPanelSlot,
 }: HumanAdjudicatorGateProps) {
@@ -691,6 +698,7 @@ export function HumanAdjudicatorGate({
           onOpenCitation={onOpenCitation}
           onNotify={onNotify}
           targetMarkets={targetMarkets}
+          regulatorPersona={regulatorPersona}
           onTelemetryTokens={onTelemetryTokens}
         />
       )}

@@ -1,19 +1,25 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeft, ArrowUpRight, Clock, Shield } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Clock, History, Shield } from "lucide-react";
 import type { RuntimeTelemetry } from "@/types/launchgate";
 
 interface TopTelemetryBarProps {
   telemetry: RuntimeTelemetry | null;
   extraAdjudicationTokens: number;
   activeNav?: "workspace" | "submission";
+  historyCount?: number;
+  historyTampered?: boolean;
+  onOpenHistory?: () => void;
 }
 
 export function TopTelemetryBar({
   telemetry,
   extraAdjudicationTokens,
   activeNav = "workspace",
+  historyCount = 0,
+  historyTampered = false,
+  onOpenHistory,
 }: TopTelemetryBarProps) {
   const totalTokens = (telemetry?.totalTokens ?? 0) + extraAdjudicationTokens;
   const isOffline = telemetry?.mode === "OFFLINE_GROUNDED";
@@ -71,6 +77,28 @@ export function TopTelemetryBar({
               <span>{timeSavedText}</span>
             </span>
           </div>
+
+          {activeNav === "workspace" && onOpenHistory && (
+            <button
+              type="button"
+              onClick={onOpenHistory}
+              className="flex h-7 items-center gap-1.5 rounded-md border border-white/[0.08] bg-[#111114] px-2.5 text-xs font-medium text-[#F4F4F5] transition-colors hover:border-white/[0.16] hover:bg-[#18181B]"
+            >
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${
+                  historyTampered
+                    ? "bg-[#F43F5E]"
+                    : historyCount > 0
+                      ? "bg-[#10B981]"
+                      : "bg-[#71717A]"
+                }`}
+              />
+              <History className="h-3.5 w-3.5 text-[#A1A1AA]" strokeWidth={1.75} />
+              <span className="font-mono text-[11px] tabular-nums">
+                {historyCount}
+              </span>
+            </button>
+          )}
 
           {activeNav === "workspace" ? (
             <Link

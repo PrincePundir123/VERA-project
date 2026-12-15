@@ -1,25 +1,49 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { AlertCircle } from "lucide-react";
+import { AuditHistoryDrawer } from "@/components/AuditHistoryDrawer";
 import { CitationPopover } from "@/components/CitationPopover";
 import { CryptoLockPanel } from "@/components/CryptoLockPanel";
 import { FindingsFeed } from "@/components/FindingsFeed";
 import { HumanAdjudicatorGate } from "@/components/HumanAdjudicatorGate";
 import { InputRail } from "@/components/InputRail";
 import { PipelineTraceBar } from "@/components/PipelineTraceBar";
+import { RedlineDiffModal } from "@/components/RedlineDiffModal";
 import { TopTelemetryBar } from "@/components/TopTelemetryBar";
 import { ToastStack, type ToastItem } from "@/components/compliance/ToastStack";
 import { FOUNDER_PRESETS } from "@/data/founder-presets";
+import { GENESIS_HASH } from "@/lib/crypto-ledger";
 import { evaluateGatePolicy } from "@/lib/gate-policy";
+import { computeReadinessScore } from "@/lib/readiness-score";
+import {
+  appendWorkbenchChainEntry,
+  clearWorkbenchChain,
+  loadWorkbenchChain,
+  saveWorkbenchChain,
+  simulateWorkbenchChainTamper,
+  verifyWorkbenchChain,
+} from "@/lib/workbench-ledger";
 import type {
   AuditResponse,
+  DecisionLockReceipt,
   DomSignals,
   EnforcementCase,
   FindingDecision,
   FounderPreset,
   MarketId,
+  RegulatorPersona,
+  WorkbenchChainEntry,
+  WorkbenchChainReport,
 } from "@/types/launchgate";
+
+const EMPTY_CHAIN_REPORT: WorkbenchChainReport = {
+  isValid: true,
+  checkedAt: "",
+  entryCount: 0,
+  headHash: GENESIS_HASH,
+  brokenSequences: [],
+};
 
 export default function HomePage() {
   const initialPreset = FOUNDER_PRESETS[0];
@@ -31,6 +55,8 @@ export default function HomePage() {
   const [targetMarkets, setTargetMarkets] = useState<MarketId[]>(
     initialPreset.targetMarkets,
   );
+  const [regulatorPersona, setRegulatorPersona] =
+    useState<RegulatorPersona>("MULTI_REGULATOR");
   const [sourceUrl, setSourceUrl] = useState<string | undefined>(undefined);
   const [domSignals, setDomSignals] = useState<DomSignals | null>(null);
 
@@ -45,6 +71,16 @@ export default function HomePage() {
   );
   const [extraAdjudicationTokens, setExtraAdjudicationTokens] = useState(0);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
+  const [showDiffModal, setShowDiffModal] = useState(false);
+  const [showHistoryDrawer, setShowHistoryDrawer] = useState(false);
+
+  const [chainEntries, setChainEntries] = useState<WorkbenchChainEntry[]>([]);
+  const [chainReport, setChainReport] =
+    useState<WorkbenchChainReport>(EMPTY_CHAIN_REPORT);
+  const [preTamperChain, setPreTamperChain] = useState<
+    WorkbenchChainEntry[] | null
+  >(null);
+  const [isVerifyingChain, setIsVerifyingChain] = useState(false);
 
   const [citationModal, setCitationModal] = useState<{
     articleId: string | null;
@@ -59,14 +95,32 @@ export default function HomePage() {
     }, 4200);
   }, []);
 
+  useEffect(() => {
+    let cancelled = false;
+    async function hydrateChain() {
+      const stored = loadWorkbenchChain();
+      if (stored.length === 0 || cancelled) return;
+      const report = await verifyWorkbenchChain(stored);
+      if (cancelled) return;
+      setChainEntries(stored);
+      setChainReport(report);
+    }
+    void hydrateChain();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   const runAudit = async (override?: {
     copy?: string;
     targetMarkets?: MarketId[];
+    regulatorPersona?: RegulatorPersona;
     sourceUrl?: string;
     domSignals?: DomSignals | null;
   }) => {
     const effectiveCopy = override?.copy ?? copy;
     const effectiveMarkets = override?.targetMarkets ?? targetMarkets;
+    const effectivePersona = override?.regulatorPersona ?? regulatorPersona;
     const effectiveUrl =
       override?.sourceUrl !== undefined ? override.sourceUrl : sourceUrl;
     const effectiveDom =
@@ -93,6 +147,7 @@ export default function HomePage() {
         body: JSON.stringify({
           copy: effectiveCopy,
           targetMarkets: effectiveMarkets,
+          regulatorPersona: effectivePersona,
           sourceUrl: effectiveUrl,
           domSignals: effectiveDom ?? undefined,
         }),
@@ -151,6 +206,98 @@ export default function HomePage() {
     }));
   };
 
+  const handleReceiptSigned = async (receipt: DecisionLockReceipt) => {
+    if (chainEntries.length > 0 && !chainReport.isValid) {
+      pushToast({
+        tone: "warning",
+        title: "History Chain Not Appended",
+        description:
+          "Existing history chain has tampering. Restore or clear history to append.",
+      });
+      return;
+    }
+    const next = await appendWorkbenchChainEntry(chainEntries, receipt);
+    saveWorkbenchChain(next);
+    const report = await verifyWorkbenchChain(next);
+    setChainEntries(next);
+    setChainReport(report);
+    setPreTamperChain(null);
+  };
+
+  const handleVerifyHistoryChain = async () => {
+    setIsVerifyingChain(true);
+    try {
+      const report = await verifyWorkbenchChain(chainEntries);
+      setChainReport(report);
+      pushToast({
+        tone: report.isValid ? "verified" : "error",
+        title: report.isValid
+          ? "Audit History Verified"
+          : "History Tampering Detected",
+        description: report.isValid
+          ? `All ${report.entryCount} chained launch sign-offs verified.`
+          : report.reason ?? "Chain hash mismatch detected.",
+      });
+    } finally {
+      setIsVerifyingChain(false);
+    }
+  };
+
+  const handleSimulateHistoryTamper = async () => {
+    if (chainEntries.length === 0) return;
+    setIsVerifyingChain(true);
+    try {
+      if (!preTamperChain && chainReport.isValid) {
+        setPreTamperChain(
+          JSON.parse(JSON.stringify(chainEntries)) as WorkbenchChainEntry[],
+        );
+      }
+      const tampered = simulateWorkbenchChainTamper(chainEntries);
+      saveWorkbenchChain(tampered);
+      const report = await verifyWorkbenchChain(tampered);
+      setChainEntries(tampered);
+      setChainReport(report);
+      pushToast({
+        tone: "error",
+        title: "History Tamper Simulated",
+        description: report.reason ?? "Modified latest block without re-signing.",
+      });
+    } finally {
+      setIsVerifyingChain(false);
+    }
+  };
+
+  const handleRestoreHistoryChain = async () => {
+    if (!preTamperChain) return;
+    setIsVerifyingChain(true);
+    try {
+      saveWorkbenchChain(preTamperChain);
+      const report = await verifyWorkbenchChain(preTamperChain);
+      setChainEntries(preTamperChain);
+      setChainReport(report);
+      setPreTamperChain(null);
+      pushToast({
+        tone: "verified",
+        title: "Clean History Restored",
+        description: `Restored ${preTamperChain.length} verified launch block(s).`,
+      });
+    } finally {
+      setIsVerifyingChain(false);
+    }
+  };
+
+  const handleClearHistory = () => {
+    clearWorkbenchChain();
+    setChainEntries([]);
+    setPreTamperChain(null);
+    setChainReport(EMPTY_CHAIN_REPORT);
+    pushToast({
+      tone: "info",
+      title: "Audit History Cleared",
+      description: "Reset persistent launch chain to Genesis.",
+    });
+  };
+
   const findings = useMemo(
     () => auditResult?.findings ?? [],
     [auditResult?.findings],
@@ -166,12 +313,20 @@ export default function HomePage() {
     [findings, decisions],
   );
 
+  const readiness = useMemo(
+    () => computeReadinessScore(findings, decisions),
+    [findings, decisions],
+  );
+
   return (
     <div className="min-h-screen overflow-x-hidden bg-[#09090B] text-[#F4F4F5]">
       <TopTelemetryBar
         telemetry={auditResult?.telemetry ?? null}
         extraAdjudicationTokens={extraAdjudicationTokens}
         activeNav="workspace"
+        historyCount={chainEntries.length}
+        historyTampered={chainEntries.length > 0 && !chainReport.isValid}
+        onOpenHistory={() => setShowHistoryDrawer(true)}
       />
 
       <PipelineTraceBar
@@ -198,6 +353,8 @@ export default function HomePage() {
               }}
               targetMarkets={targetMarkets}
               setTargetMarkets={setTargetMarkets}
+              regulatorPersona={regulatorPersona}
+              setRegulatorPersona={setRegulatorPersona}
               activePresetId={activePresetId}
               onSelectPreset={handleSelectPreset}
               onRunAudit={(override) => void runAudit(override)}
@@ -216,11 +373,13 @@ export default function HomePage() {
               findings={findings}
               clearedClaims={auditResult?.clearedClaims ?? []}
               decisions={decisions}
+              readiness={readiness}
               selectedFindingId={selectedFinding?.id ?? null}
               onSelectFinding={setSelectedFindingId}
               onOpenCitation={(articleId, precedent = null) =>
                 setCitationModal({ articleId, precedent })
               }
+              onOpenDiff={() => setShowDiffModal(true)}
               onSelectPreset={handleSelectPreset}
               isAuditing={isAuditing}
             />
@@ -239,6 +398,7 @@ export default function HomePage() {
               onNotify={pushToast}
               policy={policy}
               targetMarkets={auditResult?.targetMarkets ?? targetMarkets}
+              regulatorPersona={regulatorPersona}
               onTelemetryTokens={(t) =>
                 setExtraAdjudicationTokens((prev) => prev + t)
               }
@@ -249,6 +409,9 @@ export default function HomePage() {
                   decisions={decisions}
                   policy={policy}
                   extraAdjudicationTokens={extraAdjudicationTokens}
+                  onReceiptSigned={(receipt) =>
+                    void handleReceiptSigned(receipt)
+                  }
                   onNotify={pushToast}
                   onReAuditCopy={(editedCopy) => {
                     setCopy(editedCopy);
@@ -266,6 +429,29 @@ export default function HomePage() {
         articleId={citationModal.articleId}
         precedentCase={citationModal.precedent}
         onClose={() => setCitationModal({ articleId: null, precedent: null })}
+      />
+
+      <RedlineDiffModal
+        isOpen={showDiffModal}
+        onClose={() => setShowDiffModal(false)}
+        originalCopy={auditResult?.auditedCopy ?? copy}
+        findings={findings}
+        decisions={decisions}
+        onNotify={pushToast}
+      />
+
+      <AuditHistoryDrawer
+        isOpen={showHistoryDrawer}
+        onClose={() => setShowHistoryDrawer(false)}
+        entries={chainEntries}
+        chainReport={chainReport}
+        isVerifying={isVerifyingChain}
+        canRestoreClean={Boolean(preTamperChain)}
+        onVerifyChain={() => void handleVerifyHistoryChain()}
+        onSimulateTamper={() => void handleSimulateHistoryTamper()}
+        onRestoreClean={() => void handleRestoreHistoryChain()}
+        onClearHistory={handleClearHistory}
+        onNotify={pushToast}
       />
 
       <ToastStack

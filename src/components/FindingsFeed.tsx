@@ -8,6 +8,7 @@ import {
   ChevronDown,
   ChevronUp,
   Gavel,
+  GitCompareArrows,
   Play,
   ShieldCheck,
 } from "lucide-react";
@@ -18,6 +19,7 @@ import type {
   EnforcementCase,
   FindingDecision,
   FounderPreset,
+  ReadinessScoreSummary,
   RedTeamFinding,
   Severity,
 } from "@/types/launchgate";
@@ -26,9 +28,11 @@ interface FindingsFeedProps {
   findings: RedTeamFinding[];
   clearedClaims: ClearedClaim[];
   decisions: Record<string, FindingDecision>;
+  readiness: ReadinessScoreSummary;
   selectedFindingId: string | null;
   onSelectFinding: (findingId: string) => void;
   onOpenCitation: (articleId: string, precedent?: EnforcementCase | null) => void;
+  onOpenDiff: () => void;
   onSelectPreset: (preset: FounderPreset) => void;
   isAuditing: boolean;
 }
@@ -58,9 +62,11 @@ export function FindingsFeed({
   findings,
   clearedClaims,
   decisions,
+  readiness,
   selectedFindingId,
   onSelectFinding,
   onOpenCitation,
+  onOpenDiff,
   onSelectPreset,
   isAuditing,
 }: FindingsFeedProps) {
@@ -144,12 +150,29 @@ export function FindingsFeed({
     <section className="space-y-2.5">
       <div className="lg-surface flex flex-wrap items-center justify-between gap-2 rounded-lg px-3.5 py-2.5">
         <div className="flex items-center gap-2">
-          <h1 className="text-xs font-semibold text-[#F4F4F5]">
-            Findings
-          </h1>
+          <h1 className="text-xs font-semibold text-[#F4F4F5]">Findings</h1>
           <span className="rounded border border-white/[0.08] bg-[#18181B] px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-[#A1A1AA]">
             {filtered.length}
           </span>
+          <span
+            className={`rounded border px-1.5 py-0.5 font-mono text-[10px] font-medium tabular-nums ${
+              readiness.statusLabel === "READY"
+                ? "border-[#10B981]/35 bg-[#10B981]/10 text-[#10B981]"
+                : readiness.statusLabel === "BLOCKED"
+                  ? "border-[#F43F5E]/35 bg-[#F43F5E]/10 text-[#F43F5E]"
+                  : "border-[#F59E0B]/35 bg-[#F59E0B]/10 text-[#F59E0B]"
+            }`}
+          >
+            Readiness {readiness.score}/100
+          </span>
+          <button
+            type="button"
+            onClick={onOpenDiff}
+            className="flex items-center gap-1 rounded border border-white/[0.08] bg-[#18181B] px-2 py-0.5 text-[10px] font-medium text-[#F4F4F5] transition-colors hover:bg-[#1E1E22]"
+          >
+            <GitCompareArrows className="h-3 w-3 text-[#10B981]" strokeWidth={1.75} />
+            <span>Redline Diff</span>
+          </button>
         </div>
 
         <div className="flex items-center gap-1 rounded-md border border-white/[0.08] bg-[#09090B] p-0.5">

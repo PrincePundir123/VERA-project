@@ -4,6 +4,7 @@ import { useState } from "react";
 import {
   AlertOctagon,
   Check,
+  Code2,
   Copy,
   Download,
   FileKey2,
@@ -30,6 +31,10 @@ interface CryptoLockPanelProps {
   policy: GatePolicyEvaluation;
   extraAdjudicationTokens: number;
   onReAuditCopy: (editedCopy: string) => void;
+  onReceiptSigned?: (
+    receipt: DecisionLockReceipt,
+    report: LaunchClearanceReport,
+  ) => void;
   onNotify?: (toast: {
     tone: "verified" | "warning" | "error" | "info";
     title: string;
@@ -43,6 +48,7 @@ export function CryptoLockPanel({
   policy,
   extraAdjudicationTokens,
   onReAuditCopy,
+  onReceiptSigned,
   onNotify,
 }: CryptoLockPanelProps) {
   const [receipt, setReceipt] = useState<DecisionLockReceipt | null>(null);
@@ -51,6 +57,8 @@ export function CryptoLockPanel({
   const [verification, setVerification] =
     useState<TamperVerificationResult | null>(null);
   const [copiedHash, setCopiedHash] = useState(false);
+  const [copiedCi, setCopiedCi] = useState(false);
+  const [showCiLockfile, setShowCiLockfile] = useState(false);
   const [isLocking, setIsLocking] = useState(false);
 
   const handleSignAndLock = async () => {
@@ -126,6 +134,8 @@ export function CryptoLockPanel({
         expectedHash: lockReceipt.sha256,
         checkedAt: lockedAt,
       });
+
+      onReceiptSigned?.(lockReceipt, finalReport);
 
       onNotify?.({
         tone: "verified",
@@ -223,6 +233,68 @@ export function CryptoLockPanel({
   };
 
   const isTampered = Boolean(receipt && verification && !verification.isValid);
+
+  const ciLockfileJson = receipt
+    ? JSON.stringify(
+        {
+          schema: "launchgate.ci-lock.v1",
+          auditId: receipt.payload.auditId,
+          sha256: receipt.sha256,
+          clearanceLevel: report?.clearanceLevel ?? "CLEARED",
+          targetMarkets: receipt.payload.targetMarkets,
+          lockedAt: receipt.payload.lockedAt,
+        },
+        null,
+        2,
+      )
+    : "";
+
+  const handleDownloadCiLockfile = () => {
+    if (!receipt || isTampered) return;
+    const blob = new Blob([ciLockfileJson], {
+      type: "application/json;charset=utf-8",
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = ".launchgate.json";
+    a.click();
+    URL.revokeObjectURL(url);
+    onNotify?.({
+      tone: "verified",
+      title: ".launchgate.json Exported",
+      description: "Commit this lockfile to gate deploys in CI.",
+    });
+  };
+
+  const handleCopyCiYaml = async () => {
+    if (!receipt || isTampered) return;
+    const yaml = `name: LaunchGate Compliance Lock
+on: [pull_request]
+jobs:
+  verify-launch-lock:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify .launchgate.json Seal
+        run: node -e "const fs=require('fs');const l=JSON.parse(fs.readFileSync('.launchgate.json','utf8'));if(l.sha256!=='${receipt.sha256}')process.exit(1);"`;
+    try {
+      await navigator.clipboard.writeText(yaml);
+      setCopiedCi(true);
+      onNotify?.({
+        tone: "info",
+        title: "GitHub Action Copied",
+        description: "Paste into .github/workflows/verify-launchgate.yml.",
+      });
+      setTimeout(() => setCopiedCi(false), 1600);
+    } catch {
+      onNotify?.({
+        tone: "warning",
+        title: "Clipboard Unavailable",
+        description: "Copy permission blocked by browser context.",
+      });
+    }
+  };
 
   return (
     <div className="space-y-3">
@@ -333,26 +405,74 @@ export function CryptoLockPanel({
             )}
           </div>
 
-          <div className="mt-2.5 grid grid-cols-2 gap-1.5">
+          <div className="mt-2.5 grid grid-cols-3 gap-1.5">
             <button
               type="button"
               disabled={isTampered}
               onClick={handleDownloadMarkdown}
-              className="flex h-8 items-center justify-center gap-1.5 rounded border border-white/[0.08] bg-[#18181B] px-2.5 text-[11px] font-medium text-[#F4F4F5] transition-colors hover:bg-[#1E1E22] disabled:cursor-not-allowed disabled:opacity-40"
+              className="flex h-8 items-center justify-center gap-1 rounded border border-white/[0.08] bg-[#18181B] px-2 text-[11px] font-medium text-[#F4F4F5] transition-colors hover:bg-[#1E1E22] disabled:cursor-not-allowed disabled:opacity-40"
             >
               <Download className="h-3.5 w-3.5 text-[#10B981]" strokeWidth={1.75} />
-              <span>Export .md</span>
+              <span>.md</span>
             </button>
             <button
               type="button"
               disabled={isTampered}
               onClick={handlePrintPdf}
-              className="flex h-8 items-center justify-center gap-1.5 rounded border border-white/[0.08] bg-[#18181B] px-2.5 text-[11px] font-medium text-[#F4F4F5] transition-colors hover:bg-[#1E1E22] disabled:cursor-not-allowed disabled:opacity-40"
+              className="flex h-8 items-center justify-center gap-1 rounded border border-white/[0.08] bg-[#18181B] px-2 text-[11px] font-medium text-[#F4F4F5] transition-colors hover:bg-[#1E1E22] disabled:cursor-not-allowed disabled:opacity-40"
             >
               <Printer className="h-3.5 w-3.5 text-[#38BDF8]" strokeWidth={1.75} />
-              <span>Print PDF</span>
+              <span>PDF</span>
+            </button>
+            <button
+              type="button"
+              disabled={isTampered}
+              onClick={() => setShowCiLockfile((prev) => !prev)}
+              className={`flex h-8 items-center justify-center gap-1 rounded border px-2 text-[11px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
+                showCiLockfile
+                  ? "border-white/[0.16] bg-[#1E1E22] text-[#F4F4F5]"
+                  : "border-white/[0.08] bg-[#18181B] text-[#F4F4F5] hover:bg-[#1E1E22]"
+              }`}
+            >
+              <Code2 className="h-3.5 w-3.5 text-[#F59E0B]" strokeWidth={1.75} />
+              <span>CI Lock</span>
             </button>
           </div>
+
+          {showCiLockfile && !isTampered && (
+            <div className="mt-2.5 space-y-2 rounded border border-white/[0.08] bg-[#09090B] p-2.5 text-[10.5px]">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-mono text-[10px] uppercase text-[#A1A1AA]">
+                  .launchgate.json
+                </span>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={handleDownloadCiLockfile}
+                    className="flex items-center gap-1 font-mono text-[10px] text-[#10B981] hover:underline"
+                  >
+                    <Download className="h-3 w-3" strokeWidth={1.75} />
+                    <span>Download</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void handleCopyCiYaml()}
+                    className="flex items-center gap-1 font-mono text-[10px] text-[#38BDF8] hover:underline"
+                  >
+                    {copiedCi ? (
+                      <Check className="h-3 w-3" strokeWidth={1.75} />
+                    ) : (
+                      <Copy className="h-3 w-3" strokeWidth={1.75} />
+                    )}
+                    <span>{copiedCi ? "Copied CI" : "Copy GH Action"}</span>
+                  </button>
+                </div>
+              </div>
+              <pre className="max-h-28 overflow-auto font-mono text-[10px] leading-relaxed text-[#A1A1AA]">
+                {ciLockfileJson}
+              </pre>
+            </div>
+          )}
 
           <div className="mt-3 space-y-1.5 border-t border-white/[0.08] pt-2.5">
             <div className="flex items-center justify-between gap-2">

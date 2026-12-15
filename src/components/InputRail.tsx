@@ -17,14 +17,24 @@ import type {
   DomSignals,
   FounderPreset,
   MarketId,
+  RegulatorPersona,
   ScrapeResult,
 } from "@/types/launchgate";
+
+const PERSONA_OPTIONS: Array<{ id: RegulatorPersona; label: string }> = [
+  { id: "MULTI_REGULATOR", label: "All Regulators" },
+  { id: "CNIL_EU", label: "CNIL France" },
+  { id: "DGCCRF_FR", label: "DGCCRF FR" },
+  { id: "FTC_US", label: "US FTC" },
+];
 
 interface InputRailProps {
   copy: string;
   setCopy: (value: string) => void;
   targetMarkets: MarketId[];
   setTargetMarkets: (markets: MarketId[]) => void;
+  regulatorPersona: RegulatorPersona;
+  setRegulatorPersona: (persona: RegulatorPersona) => void;
   activePresetId: string | null;
   onSelectPreset: (preset: FounderPreset) => void;
   onRunAudit: (override?: {
@@ -51,6 +61,8 @@ export function InputRail({
   setCopy,
   targetMarkets,
   setTargetMarkets,
+  regulatorPersona,
+  setRegulatorPersona,
   activePresetId,
   onSelectPreset,
   onRunAudit,
@@ -316,6 +328,31 @@ export function InputRail({
                 >
                   {selected && <Check className="h-2.5 w-2.5 stroke-[2.5]" />}
                 </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="space-y-1.5">
+        <span className="block text-[11px] text-[#71717A]">
+          Regulator Persona
+        </span>
+        <div className="grid grid-cols-2 gap-1.5">
+          {PERSONA_OPTIONS.map((p) => {
+            const active = regulatorPersona === p.id;
+            return (
+              <button
+                key={p.id}
+                type="button"
+                onClick={() => setRegulatorPersona(p.id)}
+                className={`rounded-md border px-2.5 py-1.5 text-left text-[11px] font-medium transition-colors ${
+                  active
+                    ? "border-white/[0.16] bg-[#18181B] text-[#F4F4F5]"
+                    : "border-white/[0.08] bg-[#09090B] text-[#A1A1AA] hover:bg-[#1E1E22]"
+                }`}
+              >
+                {p.label}
               </button>
             );
           })}
