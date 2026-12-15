@@ -3,6 +3,8 @@
 > **HETIC 2026 — AI Agents for Founders Challenge**  
 > Pre-launch adversarial compliance red-teaming across **EU (GDPR, DSA, AI Act Art. 50, UCPD, EmpCo 2024/825, French Law 2023-451)**, **UK (CMA, ASA, DMCC Act 2024)**, **US (FTC Section 5, 16 CFR 255, ROSCA, AI Claims, HIPAA/SEC)**, and **India (DPDP Act 2023 Secs. 5/6/9, CCPA Dark Patterns 2023, CPA 2019 Sec. 2(28), CCPA Greenwashing 2024, CCPA/ASCI Influencer Rules, SEBI/RBI KFS)**—with a **Mandatory Human-Judgment Pause Gate**, **`.launchgate.json` CI Lock**, and **Web Crypto SHA-256 Tamper-Proof Sign-Off**.
 
+**Live Demo:** `https://YOUR-VERCEL-PROJECT.vercel.app` *(replace after Vercel deployment)* · **Demo Script:** [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md)
+
 ---
 
 ## Why LaunchGate?
@@ -31,10 +33,12 @@ Early-stage founders move fast—and accidentally ship launch pages, Meta ads, a
 
 ## Workbench Features
 
+- **1-Click Live URL Sample Chips (`src/components/InputRail.tsx`):** Quick-fill public URL chips (**StubbleTrail · Climate**, **Linear · SaaS Pricing**, **Allbirds · D2C Eco**) let founders and judges test the SSRF-hardened live HTML DOM scraper in one click without typing a URL.
 - **Animated Readiness Score & Statutory Exposure Band (`src/lib/readiness-score.ts`):** Shows live `initial → current` readiness (`0–100`) with a Framer Motion progress bar, **Regulator Lens** badge, and active statutory penalty band (GDPR, UK DMCC, EU DSA, India DPDP/CCPA/SEBI, UCPD, FTC) that updates dynamically as risks resolve.
 - **Inline Clause-by-Clause Redline Diff (`src/components/RedlineDiffModal.tsx`):** Displays struck-through original risky sentences paired with emerald approved rewrites alongside assembled shippable copy and 1-click **Copy Clean Copy**.
-- **Two-Tab CI Lock & Live 1-Character Tamper Test (`src/components/CryptoLockPanel.tsx`):** Computes both canonical `sha256` and `approvedCopySha256`, offers live post-approval tamper invalidation if 1 character changes, and exports **`.launchgate.json`** + **`verify-launchgate.yml` (GitHub Action)** to block CI deploys if copy drifts after sign-off.
-- **Chained Audit History Drawer (`src/components/AuditHistoryDrawer.tsx`):** Persists signed launches as SHA-256 hash-chained blocks with target market pills (`EU`, `UK`, `US`, `IN`, etc.), per-block lockfile download, **Verify Chain**, **Simulate Tamper**, **Restore Clean Chain**, and **Clear**.
+- **Two-Tab CI Lock & Live 1-Character Tamper Test (`src/components/CryptoLockPanel.tsx`):** Computes both canonical `sha256` and `approvedCopySha256`, offers live post-approval tamper invalidation if 1 character changes, and exports **`.launchgate.json`**, **`launch-copy.txt`**, and **`verify-launchgate.yml` (GitHub Action)** to block CI deploys if copy drifts after sign-off.
+- **Independent Lockfile Verifier (`src/components/LockfileVerifierModal.tsx` + `src/lib/lockfile-verifier.ts`):** Accessible via **Verify Lockfile** in the persistent top bar across both `/` and `/submission` so any judge, lawyer, or investor can paste or upload `.launchgate.json` + `launch-copy.txt` and independently verify the SHA-256 seal in a fresh browser session.
+- **Chained Audit History Drawer (`src/components/AuditHistoryDrawer.tsx`):** Persists signed launches as SHA-256 hash-chained blocks with target market pills (`EU`, `UK`, `US`, `IN`, etc.), per-block lockfile download (including `approvedCopySha256`), **Verify Chain**, **Simulate Tamper**, **Restore Clean Chain**, and **Clear**.
 
 ---
 
@@ -80,7 +84,7 @@ Open `http://localhost:3000` for the 3-pane LaunchGate workbench, or `http://loc
 
 ```bash
 npx tsc --noEmit   # Strict TypeScript check
-npm test           # Vitest unit tests (29 tests across 7 files)
+npm test           # Vitest unit tests (34 tests across 8 files)
 npm run lint       # ESLint check
 npm run build      # Production Next.js build
 ```

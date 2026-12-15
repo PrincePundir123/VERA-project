@@ -29,6 +29,12 @@ const PERSONA_OPTIONS: Array<{ id: RegulatorPersona; label: string }> = [
   { id: "CCPA_DPDP_IN", label: "India CCPA/DPDP" },
 ];
 
+const SAMPLE_URLS: Array<{ label: string; url: string }> = [
+  { label: "StubbleTrail · Climate", url: "https://stubbletrail.vercel.app/" },
+  { label: "Linear · SaaS Pricing", url: "https://linear.app/pricing" },
+  { label: "Allbirds · D2C Eco", url: "https://www.allbirds.com/" },
+];
+
 interface InputRailProps {
   copy: string;
   setCopy: (value: string) => void;
@@ -89,15 +95,16 @@ export function InputRail({
     }
   };
 
-  const handleFetchUrl = async () => {
-    if (!urlInput.trim()) return;
+  const handleFetchUrl = async (override?: string) => {
+    const target = (override ?? urlInput).trim();
+    if (!target) return;
     setIsScraping(true);
     setScrapeError(null);
 
     try {
-      const normalized = /^https?:\/\//i.test(urlInput.trim())
-        ? urlInput.trim()
-        : `https://${urlInput.trim()}`;
+      const normalized = /^https?:\/\//i.test(target)
+        ? target
+        : `https://${target}`;
 
       const res = await fetch("/api/scrape", {
         method: "POST",
@@ -242,6 +249,27 @@ export function InputRail({
                 )}
                 <span>Fetch</span>
               </button>
+            </div>
+            <div className="space-y-1">
+              <span className="block text-[10px] text-[#71717A]">
+                Try a live site
+              </span>
+              <div className="flex flex-wrap gap-1">
+                {SAMPLE_URLS.map((sample) => (
+                  <button
+                    key={sample.url}
+                    type="button"
+                    disabled={isScraping}
+                    onClick={() => {
+                      setUrlInput(sample.url);
+                      void handleFetchUrl(sample.url);
+                    }}
+                    className="rounded border border-white/[0.08] bg-[#09090B] px-2 py-0.5 font-mono text-[10px] text-[#A1A1AA] transition-colors hover:bg-[#1E1E22] hover:text-[#F4F4F5] disabled:opacity-45"
+                  >
+                    {sample.label}
+                  </button>
+                ))}
+              </div>
             </div>
             {scrapeError && (
               <div className="flex items-start gap-1.5 rounded border border-[#F43F5E]/40 bg-[#F43F5E]/10 p-2 text-[11px] text-[#F43F5E]">

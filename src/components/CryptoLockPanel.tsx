@@ -120,7 +120,9 @@ export function CryptoLockPanel({
       };
 
       const lockReceipt = await createDecisionLock(payload);
-      const copyDigest = await sha256Hex(preliminary.approvedCopy);
+      const copyDigest = await sha256Hex(
+        preliminary.approvedCopy.replace(/\r\n/g, "\n"),
+      );
       const finalReport = compileLaunchReport({
         auditId: auditResult.auditId,
         originalCopy: auditResult.auditedCopy,
@@ -317,6 +319,24 @@ jobs:
       tone: "verified",
       title: ".launchgate.json Exported",
       description: "Commit this lockfile to gate deploys in CI.",
+    });
+  };
+
+  const handleDownloadLaunchCopy = () => {
+    if (!receipt || isTampered) return;
+    const blob = new Blob([receipt.payload.approvedCopy], {
+      type: "text/plain;charset=utf-8",
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "launch-copy.txt";
+    a.click();
+    URL.revokeObjectURL(url);
+    onNotify?.({
+      tone: "verified",
+      title: "launch-copy.txt Exported",
+      description: "Commit next to .launchgate.json; CI hashes this file.",
     });
   };
 
@@ -550,6 +570,15 @@ jobs:
                     >
                       <Download className="h-3 w-3" strokeWidth={1.75} />
                       <span>Download</span>
+                    </button>
+                    <button
+                      type="button"
+                      disabled={isTampered}
+                      onClick={handleDownloadLaunchCopy}
+                      className="flex items-center gap-1 font-mono text-[10px] text-[#A1A1AA] hover:text-[#F4F4F5] hover:underline disabled:opacity-45"
+                    >
+                      <Download className="h-3 w-3" strokeWidth={1.75} />
+                      <span>launch-copy.txt</span>
                     </button>
                   </div>
                 ) : (

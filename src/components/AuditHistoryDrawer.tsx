@@ -15,6 +15,7 @@ import {
   Trash2,
   X,
 } from "lucide-react";
+import { sha256Hex } from "@/lib/crypto-lock";
 import type {
   WorkbenchChainEntry,
   WorkbenchChainReport,
@@ -85,34 +86,51 @@ export function AuditHistoryDrawer({
     }
   };
 
-  const handleDownloadLockfile = (entry: WorkbenchChainEntry) => {
-    const json = JSON.stringify(
-      {
-        schema: "launchgate.ci-lock.v1",
-        sequence: entry.sequence,
-        auditId: entry.auditId,
-        sha256: entry.receiptHash,
-        entryHash: entry.entryHash,
-        previousHash: entry.previousHash,
-        clearanceLevel: entry.clearanceLevel,
-        targetMarkets: entry.targetMarkets,
-        lockedAt: entry.lockedAt,
-      },
-      null,
-      2,
-    );
-    const blob = new Blob([json], { type: "application/json;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `launchgate-${entry.auditId}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-    onNotify?.({
-      tone: "verified",
-      title: "Block Lockfile Downloaded",
-      description: `Saved launchgate-${entry.auditId}.json.`,
-    });
+  const handleDownloadLockfile = async (entry: WorkbenchChainEntry) => {
+    try {
+      const approvedCopySha256 = await sha256Hex(
+        entry.receipt.payload.approvedCopy.replace(/\r\n/g, "\n"),
+      );
+      const json = JSON.stringify(
+        {
+          schema: "launchgate.ci-lock.v1",
+          sequence: entry.sequence,
+          auditId: entry.auditId,
+          sha256: entry.receiptHash,
+          approvedCopySha256,
+          entryHash: entry.entryHash,
+          previousHash: entry.previousHash,
+          clearanceLevel: entry.clearanceLevel,
+          targetMarkets: entry.targetMarkets,
+          lockedAt: entry.lockedAt,
+        },
+        null,
+        2,
+      );
+      const blob = new Blob([json], {
+        type: "application/json;charset=utf-8",
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `launchgate-${entry.auditId}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      onNotify?.({
+        tone: "verified",
+        title: "Block Lockfile Downloaded",
+        description: `Saved launchgate-${entry.auditId}.json.`,
+      });
+    } catch (err) {
+      onNotify?.({
+        tone: "error",
+        title: "Lockfile Export Failed",
+        description:
+          err instanceof Error
+            ? err.message
+            : "Unable to compute approved copy SHA-256.",
+      });
+    }
   };
 
   return (
@@ -295,7 +313,7 @@ export function AuditHistoryDrawer({
                         {!isBroken && (
                           <button
                             type="button"
-                            onClick={() => handleDownloadLockfile(entry)}
+                            onClick={() => void handleDownloadLockfile(entry)}
                             className="flex items-center gap-1 font-mono text-[10px] text-[#A1A1AA] hover:text-[#F4F4F5]"
                           >
                             <Download className="h-3 w-3" strokeWidth={1.75} />

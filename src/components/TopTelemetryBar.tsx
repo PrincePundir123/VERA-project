@@ -1,7 +1,16 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, ArrowUpRight, Clock, History, Shield } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowUpRight,
+  Clock,
+  FileCheck2,
+  History,
+  Shield,
+} from "lucide-react";
+import { LockfileVerifierModal } from "@/components/LockfileVerifierModal";
 import type { RuntimeTelemetry } from "@/types/launchgate";
 
 interface TopTelemetryBarProps {
@@ -21,6 +30,7 @@ export function TopTelemetryBar({
   historyTampered = false,
   onOpenHistory,
 }: TopTelemetryBarProps) {
+  const [showVerifier, setShowVerifier] = useState(false);
   const totalTokens = (telemetry?.totalTokens ?? 0) + extraAdjudicationTokens;
   const isOffline = telemetry?.mode === "OFFLINE_GROUNDED";
   const modelLabel =
@@ -30,7 +40,8 @@ export function TopTelemetryBar({
     : "4.5h → 1.6m";
 
   return (
-    <header className="no-print sticky top-0 z-40 h-12 border-b border-white/[0.08] bg-[#09090B]">
+    <>
+      <header className="no-print sticky top-0 z-40 h-12 border-b border-white/[0.08] bg-[#09090B]">
       <div className="mx-auto flex h-full max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6">
         <div className="flex min-w-0 items-center gap-2.5">
           <Link
@@ -78,6 +89,15 @@ export function TopTelemetryBar({
             </span>
           </div>
 
+          <button
+            type="button"
+            onClick={() => setShowVerifier(true)}
+            className="flex h-7 items-center gap-1.5 rounded-md border border-white/[0.08] bg-[#111114] px-2.5 text-xs font-medium text-[#F4F4F5] transition-colors hover:border-white/[0.16] hover:bg-[#18181B]"
+          >
+            <FileCheck2 className="h-3.5 w-3.5 text-[#10B981]" strokeWidth={1.75} />
+            <span className="hidden sm:inline">Verify Lockfile</span>
+          </button>
+
           {activeNav === "workspace" && onOpenHistory && (
             <button
               type="button"
@@ -120,5 +140,10 @@ export function TopTelemetryBar({
         </div>
       </div>
     </header>
+      <LockfileVerifierModal
+        isOpen={showVerifier}
+        onClose={() => setShowVerifier(false)}
+      />
+    </>
   );
 }
