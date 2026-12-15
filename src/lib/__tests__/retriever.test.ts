@@ -4,9 +4,15 @@ import { runDeterministicScanner } from "@/lib/deterministic-scanner";
 import { retrieveLegalContext } from "@/lib/retriever";
 
 describe("retrieveLegalContext & corpus integrity", () => {
-  it("contains 35 curated statutory articles and 18 enforcement precedents", () => {
-    expect(LEGAL_CORPUS.length).toBe(35);
-    expect(ENFORCEMENT_CASES.length).toBe(18);
+  it("contains 43 curated statutory articles and 22 enforcement precedents across EU, UK, US, and India", () => {
+    expect(LEGAL_CORPUS.length).toBe(43);
+    expect(ENFORCEMENT_CASES.length).toBe(22);
+    expect(
+      LEGAL_CORPUS.filter((a) => a.jurisdictions.includes("IN")).length,
+    ).toBe(8);
+    expect(
+      ENFORCEMENT_CASES.filter((c) => c.jurisdictions.includes("IN")).length,
+    ).toBe(4);
   });
 
   it("filters strictly by US jurisdiction when only US market is targeted", () => {
@@ -56,5 +62,27 @@ describe("retrieveLegalContext & corpus integrity", () => {
     const ids = result.articles.map((a) => a.id);
     expect(ids).toContain("FR-LoiInfluenceurs-2023");
     expect(ids).toContain("EU-EMP-GreenClaims");
+  });
+
+  it("filters strictly by India (IN) jurisdiction and retrieves DPDP, CCPA Dark Patterns, ASCI, and SEBI articles", () => {
+    const copy =
+      "Guaranteed 18% APY risk-free returns! Offer ends in 04:59! ₹199 fee auto-added to cart. [x] Yes, subscribe me to promotional WhatsApp alerts. Paid ambassador quote by @FinGuruMumbai label omitted.";
+    const signals = runDeterministicScanner(copy, ["IN"]);
+    const result = retrieveLegalContext({
+      copy,
+      targetMarkets: ["IN"],
+      signals,
+    });
+
+    expect(result.articles.length).toBeGreaterThan(0);
+    for (const article of result.articles) {
+      expect(article.jurisdictions).toContain("IN");
+    }
+    const ids = result.articles.map((a) => a.id);
+    expect(ids).toContain("IN-DPDP-Sec6");
+    expect(ids).toContain("IN-CCPA-DarkPatterns-2023");
+    expect(ids).toContain("IN-SEBI-RBI-FinPromotions");
+    expect(ids).toContain("IN-CCPA-Influencer-2023");
+    expect(result.cases.length).toBeGreaterThan(0);
   });
 });

@@ -214,5 +214,53 @@
     "gtmTrap": "Undisclosed Creator Promotions & Fake Scarcity in France",
     "summary": "France's DGCCRF inspected over 60 influencers and D2C brands, sanctioning undisclosed paid/gifted endorsements and fake countdown scarcity alerts under Law 2023-451 and the Consumer Code.",
     "founderTakeaway": "For any launch touching France, every gifted or paid creator quote must prominently state 'Publicité' or 'Paid Partnership'—and countdown timers must be real."
+  },
+  {
+    "id": "CASE-CCPA-DARKPATTERNS-2024",
+    "caseName": "CCPA Dark Patterns Notices & Self-Audit Directives (E-Commerce & Travel)",
+    "regulator": "Central Consumer Protection Authority (CCPA, India)",
+    "year": 2024,
+    "jurisdictions": ["IN"],
+    "penalty": "Show-cause notices & mandatory dark-pattern self-audit orders",
+    "linkedArticleIds": ["IN-CCPA-DarkPatterns-2023", "IN-CPA-2019-Sec2-28"],
+    "gtmTrap": "Drip Pricing, Basket Sneaking & False Urgency Timers",
+    "summary": "Following notification of the 2023 Dark Patterns Guidelines, India's CCPA issued notices to major booking, SaaS, and e-commerce apps over auto-added convenience fees (basket sneaking), hidden final-step charges (drip pricing), and artificial low-inventory banners.",
+    "founderTakeaway": "Never auto-add onboarding/priority fees to a cart or run evergreen countdown timers for Indian checkout funnels."
+  },
+  {
+    "id": "CASE-CCPA-COACHING-2024",
+    "caseName": "CCPA v. Coaching & EdTech Advertisers (Misleading Rank & Guarantee Claims)",
+    "regulator": "Central Consumer Protection Authority (CCPA, India)",
+    "year": 2024,
+    "jurisdictions": ["IN"],
+    "penalty": "₹3,00,000 – ₹5,00,000 penalties per order + ad discontinuation",
+    "linkedArticleIds": ["IN-CPA-2019-Sec2-28"],
+    "gtmTrap": "Unsubstantiated Outcome Guarantees & Concealed Terms",
+    "summary": "The CCPA fined multiple Indian EdTech and test-prep advertisers under Section 2(28) and Section 21 of the Consumer Protection Act, 2019 for advertising exaggerated ROI/success claims and concealing paid/enrolled scope details.",
+    "founderTakeaway": "Audit every '#1' superlative and ROI guarantee in India launch copy against verifiable records before going live."
+  },
+  {
+    "id": "CASE-SEBI-ASCI-FINFLUENCER-2024",
+    "caseName": "SEBI & ASCI Enforcement on Undisclosed Finfluencers & Assured-Return Ads",
+    "regulator": "SEBI / ASCI / CCPA (India)",
+    "year": 2024,
+    "jurisdictions": ["IN"],
+    "penalty": "Disgorgement orders (up to ₹17+ crore) & mandatory ad takedowns",
+    "linkedArticleIds": ["IN-CCPA-Influencer-2023", "IN-SEBI-RBI-FinPromotions"],
+    "gtmTrap": "Guaranteed-Yield Fintech Copy & Undisclosed Paid Creators",
+    "summary": "SEBI barred unregistered financial influencers from assured-return promotions and ordered multi-crore disgorgements, while ASCI flagged hundreds of undisclosed creator promotions missing prominent 'Ad' labels.",
+    "founderTakeaway": "Fintech and consumer startups in India must strip 'guaranteed APY / risk-free' promises and force upfront 'Ad' / 'Paid Promotion' disclosures on all creator posts."
+  },
+  {
+    "id": "CASE-CCPA-GSK-CLAIMS-2022",
+    "caseName": "CCPA v. GlaxoSmithKline & Misleading Sustainability / Product Orders",
+    "regulator": "Central Consumer Protection Authority (CCPA, India)",
+    "year": 2022,
+    "jurisdictions": ["IN"],
+    "penalty": "₹10,00,000 penalty & mandatory corrective ad cessation",
+    "linkedArticleIds": ["IN-CPA-2019-Sec2-28", "IN-CCPA-Greenwashing-2024"],
+    "gtmTrap": "Unsubstantiated Product Efficacy & Broad Eco Claims",
+    "summary": "The CCPA levied the statutory ₹10,00,000 penalty under the Consumer Protection Act, 2019 for unsubstantiated efficacy endorsements, establishing the enforcement template later codified in the 2024 Greenwashing Guidelines.",
+    "founderTakeaway": "Back product efficacy and sustainability claims in India with third-party scientific or lifecycle proof—never rely on sweeping marketing slogans."
   }
 ]

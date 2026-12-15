@@ -545,5 +545,129 @@
     ],
     "founderChecklist": "Benchmark AI performance claims rigorously, remove exaggerated ROI guarantees, and make model-training opt-ins explicit.",
     "officialSourceLabel": "FTC Operation AI Comply & AI Claims Guidance (2023-2024)"
+  },
+  {
+    "id": "IN-DPDP-Sec6",
+    "jurisdiction": "India (DPDP Act)",
+    "jurisdictions": ["IN"],
+    "regulation": "Digital Personal Data Protection Act, 2023",
+    "article": "Section 6",
+    "title": "Free, Specific, Informed, Unconditional & Unambiguous Consent",
+    "summary": "Consent for processing personal data in India must be free, specific, informed, unconditional, and unambiguous with a clear affirmative action, limited strictly to necessary purposes. Pre-checked boxes fail the affirmative action standard, withdrawal must be as easy as giving consent, and notices must be available in English or any Eighth Schedule language.",
+    "redFlags": [
+      "pre-checked WhatsApp, SMS, or newsletter marketing boxes",
+      "bundling mandatory secondary data consent into core signup terms",
+      "making consent withdrawal harder than initial opt-in"
+    ],
+    "founderChecklist": "Leave every optional marketing/consent box unchecked by default, capture clear affirmative opt-in, and offer 1-click consent withdrawal in English or regional languages.",
+    "officialSourceLabel": "DPDP Act, 2023 — Section 6"
+  },
+  {
+    "id": "IN-DPDP-Sec5",
+    "jurisdiction": "India (DPDP Act)",
+    "jurisdictions": ["IN"],
+    "regulation": "Digital Personal Data Protection Act, 2023",
+    "article": "Section 5",
+    "title": "Upfront Itemized Privacy Notice & Grievance Redressal",
+    "summary": "Every consent request must be accompanied or preceded by an itemized notice specifying the personal data collected, the specific processing purposes, how Data Principals may exercise their rights, and how to contact the Grievance Officer or escalate a complaint to the Data Protection Board of India.",
+    "redFlags": [
+      "collecting email, phone, or UPI details with no upfront itemized purpose notice",
+      "hiding secondary AI training clauses inside footer Terms",
+      "omitting Grievance Officer contact details and consent withdrawal path"
+    ],
+    "founderChecklist": "Place an itemized Privacy Notice link and Grievance Officer contact right alongside lead-capture and account onboarding forms.",
+    "officialSourceLabel": "DPDP Act, 2023 — Section 5"
+  },
+  {
+    "id": "IN-DPDP-Sec9",
+    "jurisdiction": "India (DPDP Act)",
+    "jurisdictions": ["IN"],
+    "regulation": "Digital Personal Data Protection Act, 2023",
+    "article": "Section 9",
+    "title": "Children's Data Protection & Ban on Behavioral Tracking",
+    "summary": "Data Fiduciaries must obtain verifiable consent from a parent or lawful guardian before processing personal data of anyone under 18 years of age, and are strictly prohibited from undertaking tracking, behavioral monitoring, or targeted advertising directed at children.",
+    "redFlags": [
+      "targeting behavioral ads or retargeting pixels at under-18 EdTech or consumer app users",
+      "collecting minor data without verifiable parental consent"
+    ],
+    "founderChecklist": "Gate consumer and EdTech flows with verifiable parental consent for under-18 users and disable behavioral tracking and targeted ads on minor profiles.",
+    "officialSourceLabel": "DPDP Act, 2023 — Section 9"
+  },
+  {
+    "id": "IN-CCPA-DarkPatterns-2023",
+    "jurisdiction": "India (CCPA)",
+    "jurisdictions": ["IN"],
+    "regulation": "Guidelines for Prevention and Regulation of Dark Patterns, 2023",
+    "article": "Annexure 1 (Clauses 1–13)",
+    "title": "Prohibition of 13 Specified Dark Patterns",
+    "summary": "Notified by the Central Consumer Protection Authority, Annexure 1 bans 13 deceptive UI practices across all platforms offering goods or services in India: False Urgency (fake countdowns or low-stock alerts), Basket Sneaking (auto-added fees/items), Confirm Shaming, Forced Action, Subscription Traps (asymmetric or complex cancellation), Interface Interference, Bait-and-Switch, and Drip Pricing.",
+    "redFlags": [
+      "auto-added onboarding, charity, or convenience fees in checkout cart",
+      "evergreen countdown timers or fake 'only 3 spots left' scarcity banners",
+      "forcing users to email or call retention teams to cancel online subscriptions"
+    ],
+    "founderChecklist": "Remove auto-added cart fees (Basket Sneaking), display total inclusive pricing upfront (no Drip Pricing), use real non-resetting offer windows, and provide online self-serve cancellation.",
+    "officialSourceLabel": "CCPA Dark Patterns Guidelines, 2023 (G.S.R. 863(E))"
+  },
+  {
+    "id": "IN-CPA-2019-Sec2-28",
+    "jurisdiction": "India (CCPA / Consumer Law)",
+    "jurisdictions": ["IN"],
+    "regulation": "Consumer Protection Act, 2019",
+    "article": "Sections 2(28) & 21",
+    "title": "Misleading Advertisements & Unsubstantiated Performance Guarantees",
+    "summary": "Defines any advertisement that falsely describes a product or service, gives a false guarantee, conceals important information, or makes unsubstantiated '#1' or guaranteed-outcome claims as misleading. Section 21 empowers the CCPA to order immediate ad discontinuation and impose penalties up to ₹10 lakh (first offense) and ₹50 lakh (repeat).",
+    "redFlags": [
+      "unsubstantiated 'Guaranteed 10x ROI' or guaranteed outcome claims",
+      "unverified 'Rated #1' superlatives without dated third-party proof",
+      "burying critical billing conditions behind tiny asterisks"
+    ],
+    "founderChecklist": "Substantiate all numeric performance, rank, and ROI claims with documented audit evidence and state material billing terms prominently above the fold.",
+    "officialSourceLabel": "Consumer Protection Act, 2019 — Sections 2(28) & 21"
+  },
+  {
+    "id": "IN-CCPA-Greenwashing-2024",
+    "jurisdiction": "India (CCPA)",
+    "jurisdictions": ["IN"],
+    "regulation": "Guidelines for Prevention and Regulation of Greenwashing or Misleading Environmental Claims, 2024",
+    "article": "Clauses 5–7",
+    "title": "Substantiation of Environmental & Eco-Friendly Claims",
+    "summary": "Prohibits companies from using vague or sweeping environmental terms such as '100% Eco-Friendly', 'Climate Neutral', 'Green', or 'Sustainable' unless supported by credible third-party certification or verifiable scientific lifecycle data, with clear disclosures of exact scope and caveats.",
+    "redFlags": [
+      "unqualified '100% Eco-Friendly' or 'Climate Neutral' headlines",
+      "selective environmental highlights that conceal overall lifecycle impact"
+    ],
+    "founderChecklist": "Replace generic green buzzwords with specific, audited material/packaging percentages and publish underlying lifecycle methodology.",
+    "officialSourceLabel": "CCPA Greenwashing Guidelines, 2024"
+  },
+  {
+    "id": "IN-CCPA-Influencer-2023",
+    "jurisdiction": "India (CCPA / ASCI)",
+    "jurisdictions": ["IN"],
+    "regulation": "DoCA / CCPA 'Endorsements Know-Hows!' (2023) & ASCI Influencer Guidelines",
+    "article": "Material Connection & Virtual Influencer Rules",
+    "title": "Mandatory Material Connection Disclosure for Influencers & Virtual Creators",
+    "summary": "Any celebrity, creator, or AI/virtual influencer with a material connection (payment, gifted PR product, affiliate cut, equity) must display a hard-to-miss upfront disclosure ('Advertisement', 'Ad', 'Sponsored', or 'Paid Promotion') in the same language as the endorsement.",
+    "redFlags": [
+      "reposting paid ambassador or gifted PR quotes without 'Ad' or 'Paid Promotion'",
+      "using AI avatar testimonials without disclosing synthetic creator nature"
+    ],
+    "founderChecklist": "Prepend prominent 'Ad' / 'Paid Promotion' disclosures above the fold in the endorsement's language and require creators to use platform paid-partnership tags.",
+    "officialSourceLabel": "DoCA Endorsements Know-Hows! (2023) & ASCI Code"
+  },
+  {
+    "id": "IN-SEBI-RBI-FinPromotions",
+    "jurisdiction": "India (SEBI / RBI)",
+    "jurisdictions": ["IN"],
+    "regulation": "SEBI Finfluencer / IA Circulars & RBI Digital Lending Directions",
+    "article": "Assured Returns Ban & Key Fact Statement (KFS)",
+    "title": "Prohibition of Assured/Guaranteed Returns & Mandatory Key Fact Statement",
+    "summary": "SEBI prohibits regulated entities and associated finfluencers from advertising 'guaranteed returns', 'risk-free APY/yield', or capital protection not backed by sovereign guarantees, while RBI Digital Lending Directions require an upfront standardized Key Fact Statement (KFS) and transparent APR/auto-debit consent before UPI AutoPay or e-mandate setup.",
+    "redFlags": [
+      "advertising 'Guaranteed 18% APY' or 'risk-free returns' on fintech products",
+      "triggering UPI AutoPay / e-mandate auto-debits without an upfront KFS and APR breakdown"
+    ],
+    "founderChecklist": "Remove 'guaranteed' and 'risk-free' return promises, include clear market-risk warnings, and present a standardized RBI Key Fact Statement prior to UPI AutoPay confirmation.",
+    "officialSourceLabel": "SEBI Finfluencer Circular (2024) & RBI KFS Directions"
   }
 ]

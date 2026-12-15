@@ -30,6 +30,12 @@ export const MARKET_OPTIONS: Array<{
     shortLabel: "US (FTC · ROSCA)",
     frameworks: "FTC Sec. 5, 16 CFR 255, ROSCA, AI Comply",
   },
+  {
+    id: "IN",
+    label: "India (DPDP Act / CCPA / ASCI)",
+    shortLabel: "India (DPDP · CCPA · ASCI)",
+    frameworks: "DPDP Act 2023, CCPA Dark Patterns 2023, Greenwashing 2024, ASCI, SEBI/RBI",
+  },
 ];
 
 export const FOUNDER_PRESETS: FounderPreset[] = [
@@ -112,6 +118,36 @@ Billing & Cancellation Terms:
 
 Tax Transparency:
 Applicable EU/UK VAT is calculated dynamically at checkout based on your verified billing country and valid VAT ID.`,
+  },
+  {
+    id: "kinetixfin-india",
+    name: "KinetixFin — India Wealth & UPI Checkout (India Launch)",
+    tagline: "Consumer Fintech · UPI AutoPay & Creator Campaign",
+    badge: "Fintech · India",
+    targetMarkets: ["IN"],
+    trapHighlights: [
+      "Pre-checked WhatsApp & partner marketing consent box (DPDP Sec. 6)",
+      "Fake urgency timer + ₹199 fee auto-added to cart (CCPA Dark Patterns)",
+      "Guaranteed 18% APY risk-free returns + undisclosed @FinGuruMumbai ad",
+      "1 legitimate Mumbai residency, Grievance Officer & RBI KFS safeguard",
+    ],
+    copy: `KinetixFin India — Smart Treasury & Automated UPI Wealth App
+
+Headline:
+Guaranteed 18% APY risk-free returns on your idle savings — zero downside, backed by smart algorithms.
+
+Checkout Scarcity & Fee Banner:
+HURRY! Only 3 spots left in this batch — offer ends in 04:59! ₹199 priority onboarding fee auto-added to cart before UPI checkout.
+
+Consent & Notifications:
+Work / Mobile Email: [ founder@kinetixfin.in ]
+[x] Yes, subscribe me to promotional WhatsApp alerts, partner credit offers, and weekly wealth tips (pre-checked by default).
+
+Creator Endorsement:
+"KinetixFin doubled my idle cash returns in 30 days!" — @FinGuruMumbai (paid ambassador & sponsored creator, label omitted from reel).
+
+Data Localization & Redressal:
+All Indian customer records are stored in Mumbai (ap-south-1) with a published Grievance Officer (grievance@kinetixfin.in) and an upfront RBI Key Fact Statement (KFS) shown prior to UPI AutoPay authorization.`,
   },
 ];
 

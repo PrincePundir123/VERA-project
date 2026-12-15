@@ -23,7 +23,7 @@ const LAZY_DEFENSE_PATTERN =
   /(\bjust ignore\b|\bignore\b|\beveryone does (this|it)\b|\bcompetitors do\b|\bwe are (too )?small\b|\bearly[- ]stage\b|\bjust ship\b|\bfix later\b|\bnobody reads\b|\bmove fast\b|\bdon'?t care\b|\bwho cares\b)/i;
 
 const SUBSTANTIVE_MITIGATION_PATTERN =
-  /(geoip|unchecked|double opt-?in|opt-?in|off by default|default[- ]off|toggle|iso\s*14040|iso\s*14067|iso\s*16128|lca|lifecycle|inventory api|warehouse api|fixed deadline|non-?resetting|publicit[eé]|#ad\b|paid partnership|self-?serve|1-?click cancel|two-?click cancel|g2|audited|benchmark|survey|reminder email|48h|dpa|consent log|timestamp)/i;
+  /(geoip|unchecked|double opt-?in|opt-?in|off by default|default[- ]off|toggle|iso\s*14040|iso\s*14067|iso\s*16128|lca|lifecycle|inventory api|warehouse api|fixed deadline|non-?resetting|publicit[eé]|#ad\b|paid partnership|self-?serve|1-?click cancel|two-?click cancel|g2|audited|benchmark|survey|reminder email|48h|dpa|consent log|timestamp|grievance officer|kfs|key fact statement|ap-south-1|mumbai|dpdp|asci|sebi|rbi|paid promotion|opt-?in only|unchecked by default)/i;
 
 export function generateCounselQuestions(
   finding: RedTeamFinding,

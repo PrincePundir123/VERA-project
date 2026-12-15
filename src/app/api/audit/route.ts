@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { ENFORCEMENT_CASES, LEGAL_CORPUS } from "@/data/corpus-loader";
 import { runClaimExtractorAgent } from "@/lib/agents/claim-extractor";
 import { runRedTeamAuditorAgent } from "@/lib/agents/red-team-auditor";
 import { runDeterministicScanner } from "@/lib/deterministic-scanner";
@@ -94,7 +95,7 @@ export async function POST(request: Request) {
       status: "COMPLETED",
       durationMs: Math.max(1, Date.now() - retrieveStart),
       tokensUsed: 0,
-      modelLabel: "BM25 + Jurisdiction Filter (35 Articles / 18 Cases)",
+      modelLabel: `BM25 + Jurisdiction Filter (${LEGAL_CORPUS.length} Articles / ${ENFORCEMENT_CASES.length} Cases)`,
       summary: `Retrieved ${retrievedArticles.length} statutory articles and ${retrievedCases.length} enforcement precedents.`,
       details: retrievedArticles.map(
         (a) => `[${a.id}] score=${a.score} (${a.matchReasons.join(", ") || "BM25"})`,

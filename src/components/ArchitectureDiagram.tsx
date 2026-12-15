@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Cpu, Database, Lock, Radar, Scale, Shield } from "lucide-react";
+import { ENFORCEMENT_CASES, LEGAL_CORPUS } from "@/data/corpus-loader";
 
 interface ArchNode {
   id: string;
@@ -22,7 +23,7 @@ const ARCH_NODES: ArchNode[] = [
     badge: "0 Tokens",
     accent: "#38BDF8",
     inputs:
-      "Founder GTM copy or public staging URL + target markets (EU/FR/UK/US)",
+      "Founder GTM copy or public staging URL + target markets (EU/FR/UK/US/IN)",
     outputs:
       "Sanitized text + DOM signals (<input checked>, missing privacy link, timers)",
     guarantee:
@@ -43,7 +44,7 @@ const ARCH_NODES: ArchNode[] = [
   {
     id: "retriever",
     label: "3. BM25 Legal Retriever",
-    sublabel: "35 Statutes · 18 Cases",
+    sublabel: `${LEGAL_CORPUS.length} Statutes · ${ENFORCEMENT_CASES.length} Cases`,
     badge: "Deterministic",
     accent: "#38BDF8",
     inputs: "Copy tokens + pre-flight signal boosts + selected target markets",

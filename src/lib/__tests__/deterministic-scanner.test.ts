@@ -74,4 +74,21 @@ describe("runDeterministicScanner", () => {
     expect(ruleIds).toContain("DET-DOM-PRECHECKED");
     expect(ruleIds).toContain("DET-DOM-MISSING-PRIVACY");
   });
+
+  it("detects India DPDP consent, CCPA basket sneaking, fake urgency, SEBI yield, and undisclosed influencer traps in KinetixFin India preset", () => {
+    const indiaPreset = FOUNDER_PRESETS.find((p) => p.id === "kinetixfin-india");
+    expect(indiaPreset).toBeDefined();
+
+    const signals = runDeterministicScanner(
+      indiaPreset!.copy,
+      indiaPreset!.targetMarkets,
+    );
+    const ruleIds = signals.map((s) => s.ruleId);
+
+    expect(ruleIds).toContain("DET-PRECHECKED-CONSENT");
+    expect(ruleIds).toContain("DET-FAKE-URGENCY-TIMER");
+    expect(ruleIds).toContain("DET-IN-BASKET-SNEAKING-DRIP");
+    expect(ruleIds).toContain("DET-SEC-GUARANTEED-YIELD");
+    expect(ruleIds).toContain("DET-UNDISCLOSED-INFLUENCER");
+  });
 });

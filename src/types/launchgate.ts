@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const MarketIdSchema = z.enum(["EU", "FR_EU_MARKETING", "UK", "US"]);
+export const MarketIdSchema = z.enum(["EU", "FR_EU_MARKETING", "UK", "US", "IN"]);
 export type MarketId = z.infer<typeof MarketIdSchema>;
 
 export const RegulatorPersonaSchema = z.enum([
@@ -8,6 +8,7 @@ export const RegulatorPersonaSchema = z.enum([
   "CNIL_EU",
   "DGCCRF_FR",
   "FTC_US",
+  "CCPA_DPDP_IN",
 ]);
 export type RegulatorPersona = z.infer<typeof RegulatorPersonaSchema>;
 

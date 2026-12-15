@@ -10,6 +10,7 @@ import {
   Loader2,
   Terminal,
 } from "lucide-react";
+import { LEGAL_CORPUS } from "@/data/corpus-loader";
 import type { PipelineStageTrace, RuntimeTelemetry } from "@/types/launchgate";
 
 interface PipelineTraceBarProps {
@@ -20,7 +21,7 @@ interface PipelineTraceBarProps {
 
 const DEFAULT_STAGE_LABELS = [
   { num: "01", label: "Scanner", meta: "0t" },
-  { num: "02", label: "BM25", meta: "35 Laws" },
+  { num: "02", label: "BM25", meta: `${LEGAL_CORPUS.length} Laws` },
   { num: "03", label: "Extractor", meta: "Agent 1" },
   { num: "04", label: "Red-Team", meta: "Agent 2" },
 ];

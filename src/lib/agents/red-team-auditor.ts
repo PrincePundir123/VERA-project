@@ -23,13 +23,15 @@ import {
 
 const PERSONA_INSTRUCTIONS: Record<RegulatorPersona, string> = {
   MULTI_REGULATOR:
-    "EU CNIL/DGCCRF, UK CMA/ASA, and US FTC enforcement investigator",
+    "EU CNIL/DGCCRF, UK CMA/ASA, US FTC, and India CCPA/DPDP/ASCI/SEBI enforcement investigator",
   CNIL_EU:
     "French CNIL & EU Data Protection Inspector focusing relentlessly on GDPR Art. 5/6/7/12/13, pre-checked opt-ins, cookie consent, and silent AI model training",
   DGCCRF_FR:
     "French DGCCRF Consumer & Influencer Auditor focusing aggressively on Loi Influenceurs 2023-451 (#Publicité), UCPD fake urgency timers, hidden fees, and EmpCo greenwashing",
   FTC_US:
     "US FTC Enforcement Attorney focusing on FTC Section 5 deception, Operation AI Comply ROI claims, 16 CFR 255 endorsements, ROSCA click-to-cancel, and HIPAA/SEC marketing",
+  CCPA_DPDP_IN:
+    "India CCPA, Data Protection Board (DPDP Act 2023), ASCI & SEBI Enforcement Investigator focusing relentlessly on DPDP Sec. 5/6 consent & grievance notices, CCPA 2023 Dark Patterns (false urgency, basket sneaking, drip pricing, subscription traps), 2024 Greenwashing Guidelines, ASCI influencer disclosures, and SEBI/RBI assured-return bans",
 };
 
 const NormalizedClearedStatusSchema = z.preprocess((val) => {
@@ -203,11 +205,20 @@ const RULE_TEMPLATES: Record<string, RuleTemplate> = {
   "DET-SEC-GUARANTEED-YIELD": {
     title: "Promissory 'Guaranteed / Risk-Free Yield' Financial Claim",
     attack: (j) =>
-      `Under ${j}, advertising guaranteed APY or risk-free financial returns without principal-risk disclosures triggers SEC anti-fraud and consumer marketing sanctions.`,
+      `Under ${j}, advertising guaranteed APY or risk-free financial returns without principal-risk disclosures triggers SEC anti-fraud, SEBI/RBI fin-promotion rules, and consumer marketing sanctions.`,
     counterEvidenceQuestion:
-      "Is this yield backed by sovereign/insured custody with documented prospectus disclosures, or is it an unverified variable rate?",
+      "Is this yield backed by sovereign/insured custody with documented prospectus or RBI Key Fact Statement (KFS) disclosures, or is it an unverified variable rate?",
     suggestedRewrite:
-      "Historical variable yield up to X% APY (not guaranteed; capital at risk; see full risk disclosures).",
+      "Historical variable yield up to X% APY (not guaranteed; capital and market risk apply; see Key Fact Statement & risk disclosures).",
+  },
+  "DET-IN-BASKET-SNEAKING-DRIP": {
+    title: "Basket Sneaking & Drip Pricing Dark Pattern",
+    attack: (j) =>
+      `Under ${j}, auto-adding fees or pre-selected add-ons to the checkout cart (Basket Sneaking) or unveiling mandatory charges late in the flow (Drip Pricing) is explicitly outlawed under India CCPA Dark Patterns Guidelines 2023 and consumer protection laws.`,
+    counterEvidenceQuestion:
+      "Is the fee strictly opt-in (unchecked by default) and included in the upfront headline price, or is it silently auto-added to the user's cart before UPI/card checkout?",
+    suggestedRewrite:
+      "All-inclusive upfront pricing displayed before checkout. Optional priority onboarding (₹199) is unchecked by default and added only if you explicitly select it.",
   },
 };
 
@@ -270,6 +281,15 @@ function buildClearedClaimsFromCopy(
           "Transparent tax disclosure aligning with EU/UK upfront price clarity rules—no hidden drip fee detected in this clause.",
         relatedArticleId: targetMarkets.includes("UK") ? "UK-CMA-OCA" : "UCPD-Art7",
       });
+    } else if (/(mumbai|ap-south-1|grievance officer|key fact statement|\bkfs\b|dpdp)/i.test(line)) {
+      cleared.push({
+        id: `cleared-${cleared.length + 1}`,
+        verbatimQuote: line,
+        status: "LIKELY_COMPLIANT",
+        explanation:
+          "Strong India regulatory safeguard referencing Mumbai residency, Grievance Officer redressal, or upfront RBI Key Fact Statement (KFS).",
+        relatedArticleId: "IN-DPDP-Sec5",
+      });
     }
   }
 
@@ -284,7 +304,7 @@ export function buildOfflineRedTeamFallback(params: {
   retrievedCases: RetrievedCase[];
 }): RedTeamOutput {
   const jurisdictionLabel =
-    params.targetMarkets.join(" / ") || "EU / UK / US";
+    params.targetMarkets.join(" / ") || "EU / UK / US / IN";
 
   const findings: RedTeamFinding[] = params.signals.map((sig, index) => {
     const template = RULE_TEMPLATES[sig.ruleId];
@@ -463,7 +483,7 @@ Return ONLY strict JSON matching this exact schema:
       "precedentCaseId": "exact ID from Retrieved Enforcement Precedents",
       "counterEvidenceQuestion": "what factual ambiguity the AI refuses to assume",
       "suggestedRewrite": "compliant replacement copy",
-      "jurisdictions": ["EU" | "FR_EU_MARKETING" | "UK" | "US"]
+      "jurisdictions": ["EU" | "FR_EU_MARKETING" | "UK" | "US" | "IN"]
     }
   ],
   "clearedClaims": [

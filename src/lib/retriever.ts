@@ -47,7 +47,7 @@ const STOPWORDS = new Set([
 export function tokenizeLegalText(text: string): string[] {
   return text
     .toLowerCase()
-    .replace(/[^a-z0-9€$%#@]+/g, " ")
+    .replace(/[^a-z0-9€$₹%#@]+/g, " ")
     .split(/\s+/)
     .map((t) => t.trim())
     .filter((t) => t.length > 1 && !STOPWORDS.has(t));
@@ -55,7 +55,7 @@ export function tokenizeLegalText(text: string): string[] {
 
 export function expandTargetMarkets(targetMarkets: MarketId[]): MarketId[] {
   if (!targetMarkets.length) {
-    return ["EU", "FR_EU_MARKETING", "UK", "US"];
+    return ["EU", "FR_EU_MARKETING", "UK", "US", "IN"];
   }
   const expanded = new Set<MarketId>(targetMarkets);
   if (expanded.has("FR_EU_MARKETING")) {
@@ -189,7 +189,7 @@ export function retrieveLegalContext({
       copy,
     );
   const hasFintechTerms =
-    /\b(apy|yield|treasury|investment|returns?|fintech|capital)\b/i.test(
+    /\b(apy|yield|treasury|investment|returns?|fintech|capital|upi|sebi|rbi|nbfc|emi|kfs|lakh|crore)\b/i.test(
       copy,
     );
 
@@ -198,12 +198,14 @@ export function retrieveLegalContext({
     "UK-ASA-CAP11",
     "FTC-GreenGuides",
     "UCPD-Art6",
+    "IN-CCPA-Greenwashing-2024",
   ]);
   const FINTECH_ARTICLE_IDS = new Set([
     "UCPD-Art6",
     "UCPD-Art7",
     "FTC-Sec5",
     "UK-ASA-CAP3",
+    "IN-SEBI-RBI-FinPromotions",
   ]);
 
   const scoredArticles: RetrievedArticle[] = [];

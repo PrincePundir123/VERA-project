@@ -91,6 +91,13 @@ const JUDGMENT_MATRIX = [
       "Supplies accredited ISO 14040 LCA / empirical cohort proof, or narrows copy to factual scope.",
   },
   {
+    area: "India DPDP Act 2023, CCPA Dark Patterns & SEBI/ASCI",
+    agentAutomates:
+      "Detects pre-checked WhatsApp opt-ins, ₹ basket sneaking, fake timers, assured-APY ads & omitted influencer disclosures.",
+    founderDecides:
+      "Confirms Mumbai grievance contact, explicit opt-in fee UX, upfront RBI KFS & ASCI Paid Promotion tags.",
+  },
+  {
     area: "Final Launch Sign-Off & Risk Acceptance",
     agentAutomates:
       "Physically locks export/certificate until every finding has an explicit recorded resolution.",
@@ -127,7 +134,7 @@ export default function SubmissionJudgePackPage() {
               </h1>
               <p className="mt-1.5 text-xs leading-relaxed text-[#A1A1AA]">
                 4-agent pipeline, free open-weight model disclosures,{" "}
-                {LEGAL_CORPUS.length}-article EU/UK/US statutory corpus,{" "}
+                {LEGAL_CORPUS.length}-article EU/UK/US/India statutory corpus,{" "}
                 {ENFORCEMENT_CASES.length} real regulatory enforcement
                 precedents, time-saved breakdown, mandatory Human Pause Gate,
                 and Web Crypto SHA-256 verification.
@@ -322,14 +329,14 @@ export default function SubmissionJudgePackPage() {
               <li>
                 <strong className="text-[#F4F4F5]">Not Legal Advice:</strong>{" "}
                 LaunchGate is an adversarial red-teaming and decision-logging
-                workbench, not a substitute for qualified EU/UK/US counsel.
+                workbench, not a substitute for qualified EU/UK/US/India counsel.
               </li>
               <li>
                 <strong className="text-[#F4F4F5]">
                   Anti-Hallucination Grounding:
                 </strong>{" "}
-                All citations are constrained to the 35-article statutory corpus
-                (GDPR, DSA, AI Act Art. 50, EmpCo 2024/825, UK DMCC 2024, FTC).
+                All citations are constrained to the {LEGAL_CORPUS.length}-article statutory corpus
+                (GDPR, DSA, AI Act Art. 50, EmpCo 2024/825, UK DMCC 2024, FTC, India DPDP Act 2023, CCPA Dark Patterns & Greenwashing, ASCI, SEBI/RBI).
               </li>
               <li>
                 <strong className="text-[#F4F4F5]">

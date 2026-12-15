@@ -22,10 +22,11 @@ import type {
 } from "@/types/launchgate";
 
 const PERSONA_OPTIONS: Array<{ id: RegulatorPersona; label: string }> = [
-  { id: "MULTI_REGULATOR", label: "All Regulators" },
+  { id: "MULTI_REGULATOR", label: "All Regulators (EU · UK · US · IN)" },
   { id: "CNIL_EU", label: "CNIL France" },
   { id: "DGCCRF_FR", label: "DGCCRF FR" },
   { id: "FTC_US", label: "US FTC" },
+  { id: "CCPA_DPDP_IN", label: "India CCPA/DPDP" },
 ];
 
 interface InputRailProps {
@@ -150,7 +151,9 @@ export function InputRail({
       <div className="space-y-1.5">
         <div className="flex items-center justify-between text-[11px] text-[#71717A]">
           <span>Presets (1-Click Audit)</span>
-          <span className="font-mono text-[10px]">3 Scenarios</span>
+          <span className="font-mono text-[10px]">
+            {FOUNDER_PRESETS.length} Scenarios
+          </span>
         </div>
 
         <div className="space-y-1">
@@ -311,6 +314,8 @@ export function InputRail({
                 type="button"
                 onClick={() => toggleMarket(opt.id)}
                 className={`flex min-w-0 items-center justify-between gap-1.5 rounded-md border px-2.5 py-1.5 text-left transition-colors ${
+                  opt.id === "IN" ? "col-span-2" : ""
+                } ${
                   selected
                     ? "border-white/[0.16] bg-[#18181B] text-[#F4F4F5]"
                     : "border-white/[0.08] bg-[#09090B] text-[#A1A1AA] hover:bg-[#1E1E22]"
@@ -347,6 +352,8 @@ export function InputRail({
                 type="button"
                 onClick={() => setRegulatorPersona(p.id)}
                 className={`rounded-md border px-2.5 py-1.5 text-left text-[11px] font-medium transition-colors ${
+                  p.id === "MULTI_REGULATOR" ? "col-span-2" : ""
+                } ${
                   active
                     ? "border-white/[0.16] bg-[#18181B] text-[#F4F4F5]"
                     : "border-white/[0.08] bg-[#09090B] text-[#A1A1AA] hover:bg-[#1E1E22]"
