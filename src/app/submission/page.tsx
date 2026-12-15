@@ -25,8 +25,8 @@ const AI_DISCLOSURE_ROWS = [
   },
   {
     stage: "Agent 1 · Claim Extractor",
-    provider: "Groq Free Tier (Fallback: Offline)",
-    model: "openai/gpt-oss-20b / qwen3.8",
+    provider: "Groq Free Tier (Fallback: Gemini Free / Offline)",
+    model: "openai/gpt-oss-20b",
     tier: "Free Open-Weight",
     role: "Extracts testable claims, consent flows, pricing terms, and legitimate safeguards",
     estTokens: "~2,400 tokens / audit",
@@ -230,6 +230,15 @@ export default function SubmissionJudgePackPage() {
               </tbody>
             </table>
           </div>
+          <p className="mt-3 font-mono text-[10.5px] leading-relaxed text-[#71717A]">
+            Fallback chains — Fast tier (Agent 1): openai/gpt-oss-20b →
+            openai/gpt-oss-120b → qwen/qwen3.8-27b → llama-3.1-8b-instant.
+            Reasoning tier (Agents 2 &amp; 3): openai/gpt-oss-120b →
+            qwen/qwen3.8-27b → openai/gpt-oss-20b → llama-3.3-70b-versatile.
+            Secondary Google AI Studio Free Tier fallback (non-open-weight):
+            gemini-3.5-flash-lite → gemini-2.5-flash, followed by Offline
+            Grounded Mode (deterministic-grounded-v1).
+          </p>
         </section>
 
         <section className="lg-surface rounded-lg p-5">
@@ -277,6 +286,15 @@ export default function SubmissionJudgePackPage() {
               </tbody>
             </table>
           </div>
+          <p className="mt-3 font-mono text-[10.5px] leading-relaxed text-[#71717A]">
+            Fallback chains — Fast tier (Agent 1): openai/gpt-oss-20b →
+            openai/gpt-oss-120b → qwen/qwen3.8-27b → llama-3.1-8b-instant.
+            Reasoning tier (Agents 2 &amp; 3): openai/gpt-oss-120b →
+            qwen/qwen3.8-27b → openai/gpt-oss-20b → llama-3.3-70b-versatile.
+            Secondary Google AI Studio Free Tier fallback (non-open-weight):
+            gemini-3.5-flash-lite → gemini-2.5-flash, followed by Offline
+            Grounded Mode (deterministic-grounded-v1).
+          </p>
         </section>
 
         <section className="lg-surface rounded-lg p-5">
