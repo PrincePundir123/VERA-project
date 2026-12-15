@@ -8,8 +8,8 @@ import {
 } from "@/data/corpus-loader";
 import { callStructuredLLM } from "@/lib/llm-provider";
 import {
-  ClearedClaimSchema,
-  RedTeamFindingSchema,
+  MarketIdSchema,
+  SeveritySchema,
   type ClearedClaim,
   type DeterministicSignal,
   type ExtractedClaim,
@@ -20,9 +20,45 @@ import {
   type RetrievedCase,
 } from "@/types/launchgate";
 
+const NormalizedClearedStatusSchema = z.preprocess((val) => {
+  if (typeof val !== "string") return val;
+  const upper = val.trim().toUpperCase();
+  if (upper === "CLEARED" || upper === "COMPLIANT" || upper === "SAFE") {
+    return "LIKELY_COMPLIANT";
+  }
+  if (upper === "NEEDS_PROOF" || upper === "PROOF_REQUIRED") {
+    return "NEEDS_MINOR_PROOF";
+  }
+  return upper;
+}, z.enum(["LIKELY_COMPLIANT", "NEEDS_MINOR_PROOF"]));
+
 export const RedTeamOutputSchema = z.object({
-  findings: z.array(RedTeamFindingSchema),
-  clearedClaims: z.array(ClearedClaimSchema),
+  findings: z.array(
+    z.object({
+      id: z.string().catch(""),
+      title: z.string(),
+      severity: SeveritySchema,
+      verbatimQuote: z.string(),
+      regulatorAttackScenario: z.string(),
+      primaryArticleId: z.string(),
+      relatedArticleIds: z.array(z.string()).catch([]),
+      precedentCaseId: z.string().catch(""),
+      counterEvidenceQuestion: z.string(),
+      suggestedRewrite: z.string(),
+      jurisdictions: z.array(MarketIdSchema).catch([]),
+    }),
+  ),
+  clearedClaims: z
+    .array(
+      z.object({
+        id: z.string().catch(""),
+        verbatimQuote: z.string(),
+        status: NormalizedClearedStatusSchema,
+        explanation: z.string(),
+        relatedArticleId: z.string().catch(""),
+      }),
+    )
+    .catch([]),
 });
 
 export type RedTeamOutput = z.infer<typeof RedTeamOutputSchema>;
@@ -379,8 +415,34 @@ Rules:
 2. Quote the EXACT offending sentence/clause from the copy in "verbatimQuote".
 3. For EVERY finding, identify "counterEvidenceQuestion" — a sharp factual ambiguity where the AI refuses to assume (e.g., GeoIP behavior, real-time inventory API, accredited LCA certification, actual admin opt-in toggle).
 4. Provide a concrete, conversion-friendly "suggestedRewrite".
-5. Also put genuinely compliant or benign safeguards (like ISO-27001 EU hosting, ISO 16128 factual formulation, transparent VAT calculation) into "clearedClaims" instead of false-flagging them.
-Return strict JSON matching { "findings": [...], "clearedClaims": [...] }.`;
+5. Also put genuinely compliant or benign safeguards (like ISO-27001 EU hosting, ISO 16128 factual formulation, transparent VAT calculation, or honest advisory disclaimers) into "clearedClaims" instead of false-flagging them.
+Return ONLY strict JSON matching this exact schema:
+{
+  "findings": [
+    {
+      "id": "finding-1",
+      "title": "short title",
+      "severity": "CRITICAL" | "HIGH" | "MEDIUM",
+      "verbatimQuote": "exact quote from copy",
+      "regulatorAttackScenario": "concrete regulatory attack explanation",
+      "primaryArticleId": "exact ID from Retrieved Statutory Articles",
+      "relatedArticleIds": ["exact ID"],
+      "precedentCaseId": "exact ID from Retrieved Enforcement Precedents",
+      "counterEvidenceQuestion": "what factual ambiguity the AI refuses to assume",
+      "suggestedRewrite": "compliant replacement copy",
+      "jurisdictions": ["EU" | "FR_EU_MARKETING" | "UK" | "US"]
+    }
+  ],
+  "clearedClaims": [
+    {
+      "id": "cleared-1",
+      "verbatimQuote": "exact quote from copy",
+      "status": "LIKELY_COMPLIANT" | "NEEDS_MINOR_PROOF",
+      "explanation": "why this safeguard passes critical check",
+      "relatedArticleId": "exact ID from Retrieved Statutory Articles"
+    }
+  ]
+}`;
 
   const userPrompt = `Target Markets: ${params.targetMarkets.join(", ")}
 

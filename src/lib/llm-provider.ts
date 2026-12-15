@@ -12,7 +12,7 @@ export interface StructuredLLMRequest<T> {
   tier: ModelTier;
   systemPrompt: string;
   userPrompt: string;
-  schema: z.ZodType<T>;
+  schema: z.ZodType<T, z.ZodTypeDef, unknown>;
   fallbackFactory: () => T;
 }
 
@@ -29,6 +29,7 @@ const DEFAULT_GROQ_REASONING_MODELS = [
 ];
 const DEFAULT_GROQ_FAST_MODELS = [
   "openai/gpt-oss-20b",
+  "openai/gpt-oss-120b",
   "qwen/qwen3.8-27b",
   "llama-3.1-8b-instant",
 ];
@@ -97,7 +98,7 @@ async function callGroqChat(
       if (
         useJsonMode &&
         res.status === 400 &&
-        /response_format|json_object/i.test(errorText)
+        /response_format|json_object|json_validate_failed/i.test(errorText)
       ) {
         return callGroqChat(apiKey, model, messages, false);
       }
@@ -217,7 +218,7 @@ async function callGeminiFree(
 
 function parseAndValidate<T>(
   rawContent: string,
-  schema: z.ZodType<T>,
+  schema: z.ZodType<T, z.ZodTypeDef, unknown>,
 ): { ok: true; data: T } | { ok: false; error: string } {
   try {
     const cleaned = extractJsonText(rawContent);
