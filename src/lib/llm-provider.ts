@@ -21,10 +21,25 @@ export interface StructuredLLMResponse<T> {
   telemetry: LLMCallTelemetry;
 }
 
-const DEFAULT_GROQ_REASONING_MODEL = "llama-3.3-70b-versatile";
-const DEFAULT_GROQ_FAST_MODEL = "llama-3.1-8b-instant";
-const DEFAULT_GEMINI_MODEL = "gemini-2.5-flash";
+const DEFAULT_GROQ_REASONING_MODELS = [
+  "openai/gpt-oss-120b",
+  "qwen/qwen3.8-27b",
+  "openai/gpt-oss-20b",
+  "llama-3.3-70b-versatile",
+];
+const DEFAULT_GROQ_FAST_MODELS = [
+  "openai/gpt-oss-20b",
+  "qwen/qwen3.8-27b",
+  "llama-3.1-8b-instant",
+];
+const DEFAULT_GEMINI_MODELS = ["gemini-3.5-flash-lite", "gemini-2.5-flash"];
 const LLM_TIMEOUT_MS = 18_000;
+
+function uniqueModels(models: Array<string | undefined>): string[] {
+  return Array.from(
+    new Set(models.map((m) => m?.trim()).filter((m): m is string => Boolean(m))),
+  );
+}
 
 function extractJsonText(raw: string): string {
   const trimmed = raw.trim();
@@ -52,11 +67,21 @@ async function callGroqChat(
   apiKey: string,
   model: string,
   messages: Array<{ role: "system" | "user" | "assistant"; content: string }>,
+  useJsonMode = true,
 ): Promise<RawProviderResult> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), LLM_TIMEOUT_MS);
 
   try {
+    const payload: Record<string, unknown> = {
+      model,
+      messages,
+      temperature: 0.15,
+    };
+    if (useJsonMode) {
+      payload.response_format = { type: "json_object" };
+    }
+
     const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
       method: "POST",
       signal: controller.signal,
@@ -64,16 +89,18 @@ async function callGroqChat(
         Authorization: `Bearer ${apiKey}`,
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({
-        model,
-        messages,
-        temperature: 0.15,
-        response_format: { type: "json_object" },
-      }),
+      body: JSON.stringify(payload),
     });
 
     if (!res.ok) {
       const errorText = await res.text().catch(() => "");
+      if (
+        useJsonMode &&
+        res.status === 400 &&
+        /response_format|json_object/i.test(errorText)
+      ) {
+        return callGroqChat(apiKey, model, messages, false);
+      }
       throw new Error(
         `Groq API HTTP ${res.status}: ${errorText.slice(0, 180)}`,
       );
@@ -225,82 +252,93 @@ export async function callStructuredLLM<T>({
   const groqKey = process.env.GROQ_API_KEY?.trim();
   const geminiKey = process.env.GEMINI_API_KEY?.trim();
 
-  const groqModel =
+  const groqModels =
     tier === "reasoning"
-      ? process.env.GROQ_REASONING_MODEL?.trim() || DEFAULT_GROQ_REASONING_MODEL
-      : process.env.GROQ_FAST_MODEL?.trim() || DEFAULT_GROQ_FAST_MODEL;
-  const geminiModel =
-    process.env.GEMINI_FALLBACK_MODEL?.trim() || DEFAULT_GEMINI_MODEL;
+      ? uniqueModels([
+          process.env.GROQ_REASONING_MODEL,
+          ...DEFAULT_GROQ_REASONING_MODELS,
+        ])
+      : uniqueModels([process.env.GROQ_FAST_MODEL, ...DEFAULT_GROQ_FAST_MODELS]);
+  const geminiModels = uniqueModels([
+    process.env.GEMINI_FALLBACK_MODEL,
+    ...DEFAULT_GEMINI_MODELS,
+  ]);
 
   const failureReasons: string[] = [];
 
-  // 1. Primary: Groq Free Tier (Open-Weight Llama 3.3 70B / 3.1 8B)
+  // 1. Primary: Groq Free Tier (Open-Weight Models with automatic 404 model fallback chain)
   if (groqKey) {
-    try {
-      const first = await callGroqChat(groqKey, groqModel, [
-        { role: "system", content: systemPrompt },
-        { role: "user", content: userPrompt },
-      ]);
-      let totalPrompt = first.promptTokens;
-      let totalCompletion = first.completionTokens;
-      let totalTokens = first.totalTokens;
+    for (const groqModel of groqModels) {
+      try {
+        const first = await callGroqChat(groqKey, groqModel, [
+          { role: "system", content: systemPrompt },
+          { role: "user", content: userPrompt },
+        ]);
+        let totalPrompt = first.promptTokens;
+        let totalCompletion = first.completionTokens;
+        let totalTokens = first.totalTokens;
 
-      const validated = parseAndValidate(first.content, schema);
-      if (validated.ok) {
-        return {
-          data: validated.data,
-          telemetry: {
-            stage,
-            provider: "groq",
-            model: first.model,
-            tierLabel: `Groq Free · ${first.model}`,
-            mode: "GROQ_FREE",
-            promptTokens: totalPrompt,
-            completionTokens: totalCompletion,
-            totalTokens,
-            latencyMs: Date.now() - startedAt,
-            costUsd: 0,
+        const validated = parseAndValidate(first.content, schema);
+        if (validated.ok) {
+          return {
+            data: validated.data,
+            telemetry: {
+              stage,
+              provider: "groq",
+              model: first.model,
+              tierLabel: `Groq Free · ${first.model}`,
+              mode: "GROQ_FREE",
+              promptTokens: totalPrompt,
+              completionTokens: totalCompletion,
+              totalTokens,
+              latencyMs: Date.now() - startedAt,
+              costUsd: 0,
+            },
+          };
+        }
+
+        // Single automatic JSON/Zod repair retry
+        const repair = await callGroqChat(groqKey, groqModel, [
+          { role: "system", content: systemPrompt },
+          { role: "user", content: userPrompt },
+          { role: "assistant", content: first.content },
+          {
+            role: "user",
+            content: `Your previous response failed JSON schema validation with errors: ${validated.error}. Return ONLY valid JSON matching the exact schema.`,
           },
-        };
-      }
+        ]);
+        totalPrompt += repair.promptTokens;
+        totalCompletion += repair.completionTokens;
+        totalTokens += repair.totalTokens;
 
-      // Single automatic JSON/Zod repair retry
-      const repair = await callGroqChat(groqKey, groqModel, [
-        { role: "system", content: systemPrompt },
-        { role: "user", content: userPrompt },
-        { role: "assistant", content: first.content },
-        {
-          role: "user",
-          content: `Your previous response failed JSON schema validation with errors: ${validated.error}. Return ONLY valid JSON matching the exact schema.`,
-        },
-      ]);
-      totalPrompt += repair.promptTokens;
-      totalCompletion += repair.completionTokens;
-      totalTokens += repair.totalTokens;
-
-      const repaired = parseAndValidate(repair.content, schema);
-      if (repaired.ok) {
-        return {
-          data: repaired.data,
-          telemetry: {
-            stage,
-            provider: "groq",
-            model: repair.model,
-            tierLabel: `Groq Free · ${repair.model}`,
-            mode: "GROQ_FREE",
-            promptTokens: totalPrompt,
-            completionTokens: totalCompletion,
-            totalTokens,
-            latencyMs: Date.now() - startedAt,
-            costUsd: 0,
-          },
-        };
+        const repaired = parseAndValidate(repair.content, schema);
+        if (repaired.ok) {
+          return {
+            data: repaired.data,
+            telemetry: {
+              stage,
+              provider: "groq",
+              model: repair.model,
+              tierLabel: `Groq Free · ${repair.model}`,
+              mode: "GROQ_FREE",
+              promptTokens: totalPrompt,
+              completionTokens: totalCompletion,
+              totalTokens,
+              latencyMs: Date.now() - startedAt,
+              costUsd: 0,
+            },
+          };
+        }
+        failureReasons.push(
+          `Groq (${groqModel}) schema validation failed: ${repaired.error}`,
+        );
+      } catch (err) {
+        failureReasons.push(
+          err instanceof Error
+            ? `Groq (${groqModel}): ${err.message}`
+            : `Groq (${groqModel}) request failed`,
+        );
       }
-      failureReasons.push(`Groq schema validation failed: ${repaired.error}`);
-    } catch (err) {
-      failureReasons.push(
-        err instanceof Error ? err.message : "Groq request failed",
-      );
     }
   } else {
     failureReasons.push("No GROQ_API_KEY configured");
@@ -308,69 +346,75 @@ export async function callStructuredLLM<T>({
 
   // 2. Secondary: Google AI Studio Free Tier (Gemini Flash)
   if (geminiKey) {
-    try {
-      const first = await callGeminiFree(
-        geminiKey,
-        geminiModel,
-        systemPrompt,
-        userPrompt,
-      );
-      let totalPrompt = first.promptTokens;
-      let totalCompletion = first.completionTokens;
-      let totalTokens = first.totalTokens;
+    for (const geminiModel of geminiModels) {
+      try {
+        const first = await callGeminiFree(
+          geminiKey,
+          geminiModel,
+          systemPrompt,
+          userPrompt,
+        );
+        let totalPrompt = first.promptTokens;
+        let totalCompletion = first.completionTokens;
+        let totalTokens = first.totalTokens;
 
-      const validated = parseAndValidate(first.content, schema);
-      if (validated.ok) {
-        return {
-          data: validated.data,
-          telemetry: {
-            stage,
-            provider: "gemini",
-            model: first.model,
-            tierLabel: `Gemini Free · ${first.model}`,
-            mode: "GEMINI_FREE",
-            promptTokens: totalPrompt,
-            completionTokens: totalCompletion,
-            totalTokens,
-            latencyMs: Date.now() - startedAt,
-            costUsd: 0,
-          },
-        };
+        const validated = parseAndValidate(first.content, schema);
+        if (validated.ok) {
+          return {
+            data: validated.data,
+            telemetry: {
+              stage,
+              provider: "gemini",
+              model: first.model,
+              tierLabel: `Gemini Free · ${first.model}`,
+              mode: "GEMINI_FREE",
+              promptTokens: totalPrompt,
+              completionTokens: totalCompletion,
+              totalTokens,
+              latencyMs: Date.now() - startedAt,
+              costUsd: 0,
+            },
+          };
+        }
+
+        const repair = await callGeminiFree(
+          geminiKey,
+          geminiModel,
+          systemPrompt,
+          `${userPrompt}\n\nFix previous invalid JSON (${validated.error}). Return ONLY valid JSON.`,
+        );
+        totalPrompt += repair.promptTokens;
+        totalCompletion += repair.completionTokens;
+        totalTokens += repair.totalTokens;
+
+        const repaired = parseAndValidate(repair.content, schema);
+        if (repaired.ok) {
+          return {
+            data: repaired.data,
+            telemetry: {
+              stage,
+              provider: "gemini",
+              model: repair.model,
+              tierLabel: `Gemini Free · ${repair.model}`,
+              mode: "GEMINI_FREE",
+              promptTokens: totalPrompt,
+              completionTokens: totalCompletion,
+              totalTokens,
+              latencyMs: Date.now() - startedAt,
+              costUsd: 0,
+            },
+          };
+        }
+        failureReasons.push(
+          `Gemini (${geminiModel}) schema validation failed: ${repaired.error}`,
+        );
+      } catch (err) {
+        failureReasons.push(
+          err instanceof Error
+            ? `Gemini (${geminiModel}): ${err.message}`
+            : `Gemini (${geminiModel}) request failed`,
+        );
       }
-
-      const repair = await callGeminiFree(
-        geminiKey,
-        geminiModel,
-        systemPrompt,
-        `${userPrompt}\n\nFix previous invalid JSON (${validated.error}). Return ONLY valid JSON.`,
-      );
-      totalPrompt += repair.promptTokens;
-      totalCompletion += repair.completionTokens;
-      totalTokens += repair.totalTokens;
-
-      const repaired = parseAndValidate(repair.content, schema);
-      if (repaired.ok) {
-        return {
-          data: repaired.data,
-          telemetry: {
-            stage,
-            provider: "gemini",
-            model: repair.model,
-            tierLabel: `Gemini Free · ${repair.model}`,
-            mode: "GEMINI_FREE",
-            promptTokens: totalPrompt,
-            completionTokens: totalCompletion,
-            totalTokens,
-            latencyMs: Date.now() - startedAt,
-            costUsd: 0,
-          },
-        };
-      }
-      failureReasons.push(`Gemini schema validation failed: ${repaired.error}`);
-    } catch (err) {
-      failureReasons.push(
-        err instanceof Error ? err.message : "Gemini Free request failed",
-      );
     }
   }
 

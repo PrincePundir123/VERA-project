@@ -245,20 +245,26 @@ export function runDeterministicScanner(
       });
     }
 
+    const hasAccountCta =
+      /\b(sign in|log in|open workspace|create account|get started)\b/i.test(
+        text,
+      );
+
     if (
-      domSignals.formFieldTypes.includes("email") &&
+      (domSignals.formFieldTypes.includes("email") || hasAccountCta) &&
       !domSignals.hasPrivacyPolicyLink
     ) {
       signals.push({
         id: `sig-${signals.length + 1}`,
         ruleId: "DET-DOM-MISSING-PRIVACY",
-        label: "DOM Signal: Email Capture Form Missing Privacy Notice Link",
+        label: "DOM Signal: Sign-In / Email Flow Missing Privacy Notice Link",
         category: "MISSING_DISCLOSURE",
         severity: "HIGH",
-        matchedText:
-          "Page contains email input field(s) without a detectable Privacy Policy link.",
+        matchedText: domSignals.formFieldTypes.includes("email")
+          ? "Page contains email input field(s) without a detectable Privacy Policy link."
+          : "Page presents Sign-In / Workspace entry points without a detectable Privacy Policy link.",
         reason:
-          "Collecting email addresses without an accessible privacy notice at the point of collection violates GDPR Art. 13.",
+          "Collecting personal data or onboarding users without an accessible privacy notice violates GDPR Art. 12 & 13.",
         suggestedArticleIds: ["GDPR-Art13", "GDPR-Art12"],
         jurisdictions: targetMarkets.includes("EU") ? ["EU"] : targetMarkets,
       });
