@@ -1,16 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import { motion } from "framer-motion";
 import {
   AlertCircle,
-  ArrowRight,
   Check,
+  Eraser,
   FileText,
   Globe,
   Loader2,
+  Play,
   Radar,
-  Sparkles,
 } from "lucide-react";
 import { FOUNDER_PRESETS, MARKET_OPTIONS } from "@/data/founder-presets";
 import type {
@@ -34,6 +33,11 @@ interface InputRailProps {
     sourceUrl?: string;
     domSignals?: DomSignals;
   }) => void;
+  onNotify?: (toast: {
+    tone: "verified" | "warning" | "error" | "info";
+    title: string;
+    description: string;
+  }) => void;
   isAuditing: boolean;
   deterministicSignals: DeterministicSignal[];
   domSignals: DomSignals | null;
@@ -50,6 +54,7 @@ export function InputRail({
   activePresetId,
   onSelectPreset,
   onRunAudit,
+  onNotify,
   isAuditing,
   deterministicSignals,
   domSignals,
@@ -96,46 +101,47 @@ export function InputRail({
       setDomSignals(data.domSignals);
       setSourceUrl(data.url);
       setInputMode("copy");
+      onNotify?.({
+        tone: "verified",
+        title: "URL Scraped",
+        description: `Extracted ${data.extractedCopy.length.toLocaleString()} characters from ${data.url}.`,
+      });
     } catch (err) {
-      setScrapeError(
+      const message =
         err instanceof Error
           ? err.message
-          : "URL scrape failed. Paste raw copy instead.",
-      );
+          : "URL scrape failed. Paste raw copy instead.";
+      setScrapeError(message);
+      onNotify?.({
+        tone: "error",
+        title: "URL Fetch Blocked or Failed",
+        description: message,
+      });
     } finally {
       setIsScraping(false);
     }
   };
 
+  const copyTooShort = copy.trim().length < 12;
+
   return (
-    <aside className="studio-panel flex flex-col gap-4 rounded-2xl p-4">
-      {/* Header */}
-      <div className="flex items-center justify-between border-b border-white/[0.07] pb-3">
-        <div>
-          <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#38BDF8]">
-            01 · Ingestion
-          </span>
-          <h2 className="mt-0.5 text-sm font-semibold text-[#FAFAFA]">
-            Launch Asset & Markets
-          </h2>
-        </div>
-        <span className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-[#A1A1AA]">
-          Pre-Launch
+    <aside className="lg-surface flex min-w-0 flex-col gap-3.5 rounded-lg p-3.5">
+      <div className="flex items-center justify-between border-b border-white/[0.08] pb-2.5">
+        <span className="text-xs font-semibold text-[#F4F4F5]">
+          Launch Asset
+        </span>
+        <span className="font-mono text-[10px] uppercase tracking-wider text-[#71717A]">
+          Input
         </span>
       </div>
 
-      {/* 3 One-Click Founder Presets */}
-      <div className="space-y-2">
-        <div className="flex items-center justify-between">
-          <span className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-[#8E8E98]">
-            One-Click Founder Presets
-          </span>
-          <span className="flex items-center gap-1 font-mono text-[10px] text-[#38BDF8]">
-            <Sparkles className="h-3 w-3" /> Instant Audit
-          </span>
+      <div className="space-y-1.5">
+        <div className="flex items-center justify-between text-[11px] text-[#71717A]">
+          <span>Presets (1-Click Audit)</span>
+          <span className="font-mono text-[10px]">3 Scenarios</span>
         </div>
 
-        <div className="space-y-1.5">
+        <div className="space-y-1">
           {FOUNDER_PRESETS.map((preset) => {
             const active = activePresetId === preset.id;
             return (
@@ -144,116 +150,117 @@ export function InputRail({
                 type="button"
                 disabled={isAuditing}
                 onClick={() => onSelectPreset(preset)}
-                className={`group relative w-full overflow-hidden rounded-xl border p-2.5 pl-3.5 text-left transition-all ${
+                className={`flex w-full items-center justify-between gap-2 rounded-md border px-2.5 py-2 text-left transition-colors disabled:opacity-50 ${
                   active
-                    ? "border-[#38BDF8]/50 bg-[#38BDF8]/[0.08] shadow-[0_0_24px_-12px_rgba(56,189,248,0.6)]"
-                    : "border-white/[0.07] bg-[#09090C]/80 hover:border-white/15 hover:bg-white/[0.03]"
-                } disabled:opacity-60`}
+                    ? "border-white/[0.16] bg-[#18181B] text-[#F4F4F5]"
+                    : "border-white/[0.08] bg-[#09090B] text-[#A1A1AA] hover:bg-[#1E1E22] hover:text-[#F4F4F5]"
+                }`}
               >
-                <span
-                  className={`absolute inset-y-0 left-0 w-0.5 transition-colors ${
-                    active
-                      ? "bg-[#38BDF8]"
-                      : "bg-transparent group-hover:bg-white/25"
-                  }`}
-                />
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-[#FAFAFA]">
+                <div className="min-w-0">
+                  <div className="truncate text-xs font-medium text-[#F4F4F5]">
                     {preset.name.split(" — ")[0]}
-                  </span>
-                  <span className="rounded-full border border-white/10 bg-white/[0.04] px-2 py-0.5 font-mono text-[9.5px] text-[#A1A1AA]">
-                    {preset.badge}
-                  </span>
+                  </div>
+                  <div className="truncate text-[11px] text-[#71717A]">
+                    {preset.tagline}
+                  </div>
                 </div>
-                <p className="mt-0.5 text-[11px] text-[#8E8E98]">
-                  {preset.tagline}
-                </p>
+                <span className="shrink-0 font-mono text-[10px] text-[#A1A1AA]">
+                  {preset.badge}
+                </span>
               </button>
             );
           })}
         </div>
       </div>
 
-      {/* Input Mode Switcher with layoutId pill */}
       <div className="space-y-2">
-        <div className="relative grid grid-cols-2 gap-1 rounded-xl border border-white/[0.08] bg-[#07070A] p-1">
-          {(["copy", "url"] as const).map((mode) => {
-            const isSelected = inputMode === mode;
-            return (
-              <button
-                key={mode}
-                type="button"
-                onClick={() => setInputMode(mode)}
-                className={`relative z-10 flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-medium transition-colors ${
-                  isSelected
-                    ? "text-[#FAFAFA]"
-                    : "text-[#8E8E98] hover:text-[#D4D4D8]"
-                }`}
-              >
-                {isSelected && (
-                  <motion.span
-                    layoutId="inputModePill"
-                    transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                    className="absolute inset-0 -z-10 rounded-lg border border-white/10 bg-[#15151B]"
-                  />
-                )}
-                {mode === "copy" ? (
-                  <>
-                    <FileText className="h-3.5 w-3.5" />
-                    <span>Paste Copy</span>
-                  </>
-                ) : (
-                  <>
-                    <Globe className="h-3.5 w-3.5" />
-                    <span>Live URL</span>
-                  </>
-                )}
-              </button>
-            );
-          })}
+        <div className="grid grid-cols-2 gap-1 rounded-md border border-white/[0.08] bg-[#09090B] p-0.5">
+          <button
+            type="button"
+            onClick={() => setInputMode("copy")}
+            className={`flex items-center justify-center gap-1.5 rounded py-1 text-[11px] font-medium transition-colors ${
+              inputMode === "copy"
+                ? "bg-[#18181B] text-[#F4F4F5]"
+                : "text-[#A1A1AA] hover:text-[#F4F4F5]"
+            }`}
+          >
+            <FileText className="h-3.5 w-3.5" strokeWidth={1.75} />
+            <span>Paste Copy</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setInputMode("url")}
+            className={`flex items-center justify-center gap-1.5 rounded py-1 text-[11px] font-medium transition-colors ${
+              inputMode === "url"
+                ? "bg-[#18181B] text-[#F4F4F5]"
+                : "text-[#A1A1AA] hover:text-[#F4F4F5]"
+            }`}
+          >
+            <Globe className="h-3.5 w-3.5" strokeWidth={1.75} />
+            <span>Live URL</span>
+          </button>
         </div>
 
         {inputMode === "url" ? (
-          <div className="studio-subpanel space-y-2.5 rounded-xl p-3">
-            <label className="block font-mono text-[10px] uppercase tracking-wider text-[#8E8E98]">
-              Public Staging or Landing URL (SSRF-Hardened)
+          <div className="space-y-2 rounded-md border border-white/[0.08] bg-[#18181B] p-2.5">
+            <label className="block text-[11px] text-[#A1A1AA]">
+              Public Staging or Landing URL (SSRF-Safe)
             </label>
-            <div className="flex gap-2">
+            <div className="flex gap-1.5">
               <input
                 type="url"
                 value={urlInput}
                 onChange={(e) => setUrlInput(e.target.value)}
-                placeholder="https://your-startup.com/pricing"
-                className="w-full rounded-lg border border-white/10 bg-[#060608] px-2.5 py-2 font-mono text-xs text-[#FAFAFA] placeholder:text-[#52525B] focus:border-[#38BDF8] focus:outline-none"
+                placeholder="https://your-startup.com"
+                className="min-w-0 flex-1 rounded border border-white/[0.08] bg-[#09090B] px-2.5 py-1.5 font-mono text-xs text-[#F4F4F5] placeholder:text-[#71717A] focus:border-white/[0.16] focus:outline-none"
               />
               <button
                 type="button"
-                onClick={handleFetchUrl}
+                onClick={() => void handleFetchUrl()}
                 disabled={isScraping || !urlInput.trim()}
-                className="flex shrink-0 items-center gap-1.5 rounded-lg bg-[#38BDF8] px-3 py-2 text-xs font-semibold text-[#060608] transition hover:bg-[#7DD3FC] disabled:opacity-50"
+                className="flex shrink-0 items-center gap-1.5 rounded bg-[#FAFAFA] px-2.5 py-1.5 text-xs font-medium text-[#09090B] transition-colors hover:bg-zinc-200 disabled:opacity-45"
               >
                 {isScraping ? (
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" strokeWidth={1.75} />
                 ) : (
-                  <Globe className="h-3.5 w-3.5" />
+                  <Globe className="h-3.5 w-3.5" strokeWidth={1.75} />
                 )}
                 <span>Fetch</span>
               </button>
             </div>
             {scrapeError && (
-              <div className="flex items-start gap-1.5 rounded-lg border border-[#F43F5E]/40 bg-[#F43F5E]/10 p-2.5 text-[11px] text-[#FDA4AF]">
-                <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#F43F5E]" />
-                <span>{scrapeError}</span>
+              <div className="flex items-start gap-1.5 rounded border border-[#F43F5E]/40 bg-[#F43F5E]/10 p-2 text-[11px] text-[#F43F5E]">
+                <AlertCircle
+                  className="mt-0.5 h-3.5 w-3.5 shrink-0"
+                  strokeWidth={1.75}
+                />
+                <span className="min-w-0 break-words">{scrapeError}</span>
               </div>
             )}
           </div>
         ) : (
-          <div className="overflow-hidden rounded-xl border border-white/[0.08] bg-[#07070A]">
-            <div className="flex items-center justify-between border-b border-white/[0.06] bg-white/[0.02] px-3 py-1.5 font-mono text-[10px] text-[#8E8E98]">
-              <span>LAUNCH COPY BUFFER</span>
-              <span className="tabular-nums">
-                {copy.length.toLocaleString()} chars
-              </span>
+          <div className="overflow-hidden rounded-md border border-white/[0.08] bg-[#18181B]">
+            <div className="flex items-center justify-between border-b border-white/[0.08] bg-[#111114] px-2.5 py-1 font-mono text-[10px] text-[#71717A]">
+              <span>COPY BUFFER</span>
+              <div className="flex items-center gap-2">
+                <span className="tabular-nums">
+                  {copy.length.toLocaleString()} ch
+                </span>
+                {copy.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCopy("");
+                      setDomSignals(null);
+                      setSourceUrl(undefined);
+                    }}
+                    className="flex items-center gap-1 text-[#A1A1AA] hover:text-[#F4F4F5]"
+                  >
+                    <Eraser className="h-3 w-3" strokeWidth={1.75} />
+                    <span>Clear</span>
+                  </button>
+                )}
+              </div>
             </div>
             <textarea
               value={copy}
@@ -261,16 +268,16 @@ export function InputRail({
                 setCopy(e.target.value);
                 if (domSignals) setDomSignals(null);
               }}
-              rows={8}
-              placeholder="Paste your landing page headline, signup checkboxes, Meta ad copy, pricing terms, or footer clauses..."
-              className="w-full resize-y bg-transparent p-3 font-mono text-[11.5px] leading-relaxed text-[#E4E4E7] placeholder:text-[#52525B] focus:outline-none"
+              rows={7}
+              placeholder="Paste landing page headline, consent boxes, ad copy, pricing terms..."
+              className="w-full resize-y bg-transparent p-2.5 font-mono text-[11px] leading-relaxed text-[#F4F4F5] placeholder:text-[#71717A] focus:outline-none"
             />
             {sourceUrl && (
-              <div className="flex items-center justify-between border-t border-white/[0.06] bg-[#38BDF8]/[0.05] px-3 py-1.5 font-mono text-[10px] text-[#38BDF8]">
-                <span className="truncate">Source: {sourceUrl}</span>
+              <div className="flex items-center justify-between gap-2 border-t border-white/[0.08] bg-[#111114] px-2.5 py-1 font-mono text-[10px] text-[#38BDF8]">
+                <span className="min-w-0 truncate">{sourceUrl}</span>
                 {domSignals && (
                   <span className="shrink-0 text-[#A1A1AA]">
-                    {domSignals.precheckedCheckboxes.length} checked DOM
+                    {domSignals.precheckedCheckboxes.length} checked
                   </span>
                 )}
               </div>
@@ -279,10 +286,9 @@ export function InputRail({
         )}
       </div>
 
-      {/* Target Markets (2x2 sleek selector grid) */}
-      <div className="space-y-2">
-        <span className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-[#8E8E98]">
-          Target Launch Jurisdictions
+      <div className="space-y-1.5">
+        <span className="block text-[11px] text-[#71717A]">
+          Target Markets
         </span>
         <div className="grid grid-cols-2 gap-1.5">
           {MARKET_OPTIONS.map((opt) => {
@@ -292,28 +298,23 @@ export function InputRail({
                 key={opt.id}
                 type="button"
                 onClick={() => toggleMarket(opt.id)}
-                className={`flex items-start justify-between gap-1.5 rounded-xl border p-2.5 text-left transition ${
+                className={`flex min-w-0 items-center justify-between gap-1.5 rounded-md border px-2.5 py-1.5 text-left transition-colors ${
                   selected
-                    ? "border-[#38BDF8]/50 bg-[#38BDF8]/[0.09] text-[#FAFAFA]"
-                    : "border-white/[0.07] bg-[#09090C]/70 text-[#8E8E98] hover:border-white/15 hover:text-[#D4D4D8]"
+                    ? "border-white/[0.16] bg-[#18181B] text-[#F4F4F5]"
+                    : "border-white/[0.08] bg-[#09090B] text-[#A1A1AA] hover:bg-[#1E1E22]"
                 }`}
               >
-                <div className="min-w-0">
-                  <div className="truncate text-[11px] font-semibold">
-                    {opt.shortLabel}
-                  </div>
-                  <div className="mt-0.5 truncate text-[9.5px] text-[#71717A]">
-                    {opt.frameworks}
-                  </div>
-                </div>
+                <span className="truncate text-[11px] font-medium">
+                  {opt.shortLabel}
+                </span>
                 <span
-                  className={`mt-0.5 flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded border ${
+                  className={`flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-sm border ${
                     selected
-                      ? "border-[#38BDF8] bg-[#38BDF8] text-[#060608]"
-                      : "border-white/20"
+                      ? "border-[#FAFAFA] bg-[#FAFAFA] text-[#09090B]"
+                      : "border-white/[0.16]"
                   }`}
                 >
-                  {selected && <Check className="h-2.5 w-2.5 stroke-[3]" />}
+                  {selected && <Check className="h-2.5 w-2.5 stroke-[2.5]" />}
                 </span>
               </button>
             );
@@ -321,53 +322,55 @@ export function InputRail({
         </div>
       </div>
 
-      {/* Run Audit Primary CTA */}
+      {copyTooShort && (
+        <div className="flex items-center gap-1.5 rounded border border-[#F59E0B]/35 bg-[#F59E0B]/10 px-2.5 py-1.5 text-[11px] text-[#F59E0B]">
+          <AlertCircle className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
+          <span>Enter at least 12 characters of copy to run audit.</span>
+        </div>
+      )}
+
       <button
         type="button"
-        disabled={isAuditing || copy.trim().length < 12}
+        disabled={isAuditing || copyTooShort}
         onClick={() => onRunAudit()}
-        className="group flex w-full items-center justify-center gap-2 rounded-xl bg-[#FAFAFA] px-4 py-3 text-xs font-semibold text-[#060608] shadow-[0_0_32px_-8px_rgba(255,255,255,0.45)] transition hover:bg-[#E4E4E7] disabled:cursor-not-allowed disabled:opacity-45"
+        className="flex h-9 w-full items-center justify-center gap-2 rounded-md bg-[#FAFAFA] px-3 text-xs font-semibold text-[#09090B] transition-colors hover:bg-zinc-200 disabled:cursor-not-allowed disabled:opacity-45"
       >
         {isAuditing ? (
           <>
-            <Loader2 className="h-4 w-4 animate-spin" />
-            <span>Simulating Regulator Attack...</span>
+            <Loader2 className="h-3.5 w-3.5 animate-spin" strokeWidth={1.75} />
+            <span>Auditing Copy...</span>
           </>
         ) : (
           <>
+            <Play className="h-3.5 w-3.5 fill-current" strokeWidth={1.75} />
             <span>Run Red-Team Audit</span>
-            <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
           </>
         )}
       </button>
 
-      {/* Deterministic Pre-Flight Summary */}
       {deterministicSignals.length > 0 && (
-        <div className="space-y-2 border-t border-white/[0.07] pt-3">
-          <div className="flex items-center justify-between">
-            <span className="flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#FAFAFA]">
-              <Radar className="h-3.5 w-3.5 text-[#F43F5E]" />
-              Zero-Token Pre-Flight
+        <div className="space-y-1.5 border-t border-white/[0.08] pt-3">
+          <div className="flex items-center justify-between text-[11px]">
+            <span className="flex items-center gap-1.5 font-medium text-[#F4F4F5]">
+              <Radar className="h-3.5 w-3.5 text-[#F43F5E]" strokeWidth={1.75} />
+              <span>Pre-Flight Signals</span>
             </span>
-            <span className="rounded-full bg-[#F43F5E]/15 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#FDA4AF]">
-              {deterministicSignals.length} caught
+            <span className="font-mono text-[10px] tabular-nums text-[#A1A1AA]">
+              0 tokens · {deterministicSignals.length} caught
             </span>
           </div>
-          <div className="space-y-1.5">
+          <div className="space-y-1">
             {deterministicSignals.map((sig) => (
               <div
                 key={sig.id}
-                className="studio-subpanel rounded-lg px-2.5 py-2 text-[11px]"
+                className="flex items-center justify-between gap-2 rounded border border-white/[0.08] bg-[#09090B] px-2.5 py-1.5 text-[11px]"
               >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-medium text-[#FAFAFA]">{sig.label}</span>
-                  <span className="font-mono text-[9.5px] font-semibold text-[#F43F5E]">
-                    {sig.severity}
-                  </span>
-                </div>
-                <div className="mt-1 font-mono text-[10px] text-[#38BDF8]">
-                  {sig.suggestedArticleIds.join(" · ")}
-                </div>
+                <span className="min-w-0 truncate text-[#F4F4F5]">
+                  {sig.label}
+                </span>
+                <span className="shrink-0 font-mono text-[10px] text-[#F43F5E]">
+                  {sig.severity}
+                </span>
               </div>
             ))}
           </div>

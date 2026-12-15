@@ -103,63 +103,59 @@ export default function SubmissionJudgePackPage() {
   const timeSaved = buildTimeSavedBreakdown(1.6);
 
   return (
-    <div className="bg-studio-grid min-h-screen text-[#FAFAFA]">
+    <div className="min-h-screen overflow-x-hidden bg-[#09090B] text-[#F4F4F5]">
       <TopTelemetryBar
         telemetry={null}
         extraAdjudicationTokens={0}
         activeNav="submission"
       />
 
-      <main className="mx-auto max-w-[1340px] space-y-6 px-4 py-7 sm:px-6">
-        {/* Hero Dossier Header */}
-        <section className="studio-panel rounded-2xl p-6 sm:p-8">
-          <div className="flex flex-wrap items-start justify-between gap-6">
+      <main className="mx-auto max-w-[1320px] space-y-5 px-4 py-6 sm:px-6">
+        <section className="lg-surface rounded-lg p-5">
+          <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="max-w-3xl">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="rounded-full border border-[#38BDF8]/35 bg-[#38BDF8]/10 px-3 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#7DD3FC]">
+              <div className="flex flex-wrap items-center gap-2 font-mono text-[10px] uppercase tracking-wider">
+                <span className="rounded border border-white/[0.08] bg-[#18181B] px-2 py-0.5 text-[#A1A1AA]">
                   HETIC 2026 · AI Agents for Founders
                 </span>
-                <span className="rounded-full border border-[#10B981]/35 bg-[#10B981]/10 px-3 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#6EE7B7]">
-                  Strict Equal Access AI · $0.00 Runtime
+                <span className="rounded border border-[#10B981]/35 bg-[#10B981]/10 px-2 py-0.5 text-[#10B981]">
+                  Equal Access AI · $0.00 Runtime
                 </span>
               </div>
-              <h1 className="font-editorial mt-4 text-3xl leading-[1.08] tracking-tight text-[#FAFAFA] sm:text-4xl">
-                LaunchGate —{" "}
-                <span className="italic text-[#A1A1AA]">
-                  Judge Pack & Architectural Disclosures
-                </span>
+              <h1 className="mt-3 text-xl font-semibold tracking-tight text-[#F4F4F5]">
+                LaunchGate — Judge Pack & Disclosures
               </h1>
-              <p className="mt-3 text-xs leading-relaxed text-[#A1A1AA] sm:text-[13px]">
-                Complete jury verification dossier: 4-agent pipeline, Equal
-                Access free-tier open-weight models, {LEGAL_CORPUS.length}
-                -article EU/UK/US statutory corpus, {ENFORCEMENT_CASES.length}{" "}
-                real enforcement precedents, Time-Saved methodology, mandatory
-                Human Pause Gate, and Web Crypto SHA-256 tamper verification.
+              <p className="mt-1.5 text-xs leading-relaxed text-[#A1A1AA]">
+                4-agent pipeline, free open-weight model disclosures,{" "}
+                {LEGAL_CORPUS.length}-article EU/UK/US statutory corpus,{" "}
+                {ENFORCEMENT_CASES.length} real regulatory enforcement
+                precedents, time-saved breakdown, mandatory Human Pause Gate,
+                and Web Crypto SHA-256 verification.
               </p>
             </div>
 
-            <div className="grid grid-cols-3 gap-2.5 text-center">
-              <div className="studio-subpanel rounded-xl px-4 py-3">
-                <div className="font-mono text-2xl font-bold tabular-nums text-[#10B981]">
+            <div className="grid grid-cols-3 gap-2 text-center">
+              <div className="lg-elevated rounded-md px-3.5 py-2.5">
+                <div className="font-mono text-lg font-semibold tabular-nums text-[#10B981]">
                   {timeSaved.savingsPercent}%
                 </div>
-                <div className="mt-0.5 font-mono text-[10px] uppercase tracking-wider text-[#8E8E98]">
+                <div className="font-mono text-[10px] uppercase text-[#71717A]">
                   Faster
                 </div>
               </div>
-              <div className="studio-subpanel rounded-xl px-4 py-3">
-                <div className="font-mono text-2xl font-bold tabular-nums text-[#38BDF8]">
+              <div className="lg-elevated rounded-md px-3.5 py-2.5">
+                <div className="font-mono text-lg font-semibold tabular-nums text-[#38BDF8]">
                   {LEGAL_CORPUS.length}
                 </div>
-                <div className="mt-0.5 font-mono text-[10px] uppercase tracking-wider text-[#8E8E98]">
+                <div className="font-mono text-[10px] uppercase text-[#71717A]">
                   Statutes
                 </div>
               </div>
-              <div className="studio-subpanel rounded-xl px-4 py-3">
-                <div className="font-mono text-2xl font-bold tabular-nums text-[#F59E0B]">
+              <div className="lg-elevated rounded-md px-3.5 py-2.5">
+                <div className="font-mono text-lg font-semibold tabular-nums text-[#F59E0B]">
                   $0.00
                 </div>
-                <div className="mt-0.5 font-mono text-[10px] uppercase tracking-wider text-[#8E8E98]">
+                <div className="font-mono text-[10px] uppercase text-[#71717A]">
                   Per Audit
                 </div>
               </div>
@@ -167,19 +163,17 @@ export default function SubmissionJudgePackPage() {
           </div>
         </section>
 
-        {/* 1. Interactive SVG Architecture Diagram */}
         <ArchitectureDiagram />
 
-        {/* 2. AI Disclosure Table */}
-        <section className="studio-panel rounded-2xl p-6">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] pb-3.5">
+        <section className="lg-surface rounded-lg p-5">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] pb-3">
             <div className="flex items-center gap-2">
-              <Cpu className="h-4 w-4 text-[#38BDF8]" />
-              <h2 className="text-sm font-semibold text-[#FAFAFA]">
+              <Cpu className="h-4 w-4 text-[#38BDF8]" strokeWidth={1.75} />
+              <h2 className="text-sm font-semibold text-[#F4F4F5]">
                 Equal Access AI Model & Agent Disclosure Table
               </h2>
             </div>
-            <span className="rounded-full border border-[#10B981]/30 bg-[#10B981]/10 px-2.5 py-0.5 font-mono text-[10px] text-[#6EE7B7]">
+            <span className="font-mono text-[10px] uppercase text-[#10B981]">
               Zero Paid-Only APIs
             </span>
           </div>
@@ -187,39 +181,41 @@ export default function SubmissionJudgePackPage() {
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left text-xs">
               <thead>
-                <tr className="border-b border-white/[0.08] font-mono text-[10px] uppercase tracking-wider text-[#8E8E98]">
-                  <th className="py-2.5 pr-4">Stage / Agent</th>
-                  <th className="py-2.5 pr-4">Provider</th>
-                  <th className="py-2.5 pr-4">Model</th>
-                  <th className="py-2.5 pr-4">Plan / Tier</th>
-                  <th className="py-2.5 pr-4">Role</th>
-                  <th className="py-2.5 pr-4">Est. Tokens</th>
-                  <th className="py-2.5">Cost</th>
+                <tr className="border-b border-white/[0.08] font-mono text-[10px] uppercase text-[#71717A]">
+                  <th className="py-2 pr-4">Stage / Agent</th>
+                  <th className="py-2 pr-4">Provider</th>
+                  <th className="py-2 pr-4">Model</th>
+                  <th className="py-2 pr-4">Plan / Tier</th>
+                  <th className="py-2 pr-4">Role</th>
+                  <th className="py-2 pr-4">Est. Tokens</th>
+                  <th className="py-2">Cost</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/[0.06]">
                 {AI_DISCLOSURE_ROWS.map((row) => (
                   <tr
                     key={row.stage}
-                    className="transition hover:bg-white/[0.02]"
+                    className="transition-colors hover:bg-[#1E1E22]"
                   >
-                    <td className="py-3 pr-4 font-semibold text-[#FAFAFA]">
+                    <td className="py-2.5 pr-4 font-medium text-[#F4F4F5]">
                       {row.stage}
                     </td>
-                    <td className="py-3 pr-4 text-[#D4D4D8]">{row.provider}</td>
-                    <td className="py-3 pr-4 font-mono text-[11px] text-[#7DD3FC]">
+                    <td className="py-2.5 pr-4 text-[#A1A1AA]">
+                      {row.provider}
+                    </td>
+                    <td className="py-2.5 pr-4 font-mono text-[11px] text-[#38BDF8]">
                       {row.model}
                     </td>
-                    <td className="py-3 pr-4">
-                      <span className="rounded-full border border-[#10B981]/30 bg-[#10B981]/10 px-2 py-0.5 font-mono text-[10px] text-[#6EE7B7]">
+                    <td className="py-2.5 pr-4">
+                      <span className="rounded border border-[#10B981]/30 bg-[#10B981]/10 px-1.5 py-0.5 font-mono text-[10px] text-[#10B981]">
                         {row.tier}
                       </span>
                     </td>
-                    <td className="py-3 pr-4 text-[#A1A1AA]">{row.role}</td>
-                    <td className="py-3 pr-4 font-mono text-[11px] tabular-nums text-[#D4D4D8]">
+                    <td className="py-2.5 pr-4 text-[#A1A1AA]">{row.role}</td>
+                    <td className="py-2.5 pr-4 font-mono text-[11px] tabular-nums text-[#F4F4F5]">
                       {row.estTokens}
                     </td>
-                    <td className="py-3 font-mono text-[11px] font-semibold text-[#10B981]">
+                    <td className="py-2.5 font-mono text-[11px] font-semibold text-[#10B981]">
                       {row.cost}
                     </td>
                   </tr>
@@ -229,17 +225,16 @@ export default function SubmissionJudgePackPage() {
           </div>
         </section>
 
-        {/* 3. Before vs. After Time-Saved Breakdown */}
-        <section className="studio-panel rounded-2xl p-6">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] pb-3.5">
+        <section className="lg-surface rounded-lg p-5">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] pb-3">
             <div className="flex items-center gap-2">
-              <Clock className="h-4 w-4 text-[#38BDF8]" />
-              <h2 className="text-sm font-semibold text-[#FAFAFA]">
-                Before vs. After Time-Saved Methodology ({timeSaved.manualHours}{" "}
-                hrs → {timeSaved.launchGateMinutes} min)
+              <Clock className="h-4 w-4 text-[#38BDF8]" strokeWidth={1.75} />
+              <h2 className="text-sm font-semibold text-[#F4F4F5]">
+                Before vs. After Time-Saved ({timeSaved.manualHours}h →{" "}
+                {timeSaved.launchGateMinutes}m)
               </h2>
             </div>
-            <span className="rounded-full border border-[#38BDF8]/30 bg-[#38BDF8]/10 px-2.5 py-0.5 font-mono text-[10.5px] text-[#7DD3FC]">
+            <span className="font-mono text-[10px] text-[#A1A1AA]">
               270 min manual → ~1.6 min w/ LaunchGate
             </span>
           </div>
@@ -247,29 +242,29 @@ export default function SubmissionJudgePackPage() {
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left text-xs">
               <thead>
-                <tr className="border-b border-white/[0.08] font-mono text-[10px] uppercase tracking-wider text-[#8E8E98]">
-                  <th className="py-2.5 pr-4">Pre-Launch Compliance Step</th>
-                  <th className="py-2.5 pr-4">Manual Founder / Counsel</th>
-                  <th className="py-2.5 pr-4">LaunchGate</th>
-                  <th className="py-2.5">Mechanism</th>
+                <tr className="border-b border-white/[0.08] font-mono text-[10px] uppercase text-[#71717A]">
+                  <th className="py-2 pr-4">Pre-Launch Step</th>
+                  <th className="py-2 pr-4">Manual</th>
+                  <th className="py-2 pr-4">LaunchGate</th>
+                  <th className="py-2">Mechanism</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/[0.06]">
                 {timeSaved.rows.map((row) => (
                   <tr
                     key={row.step}
-                    className="transition hover:bg-white/[0.02]"
+                    className="transition-colors hover:bg-[#1E1E22]"
                   >
-                    <td className="py-3 pr-4 font-medium text-[#FAFAFA]">
+                    <td className="py-2.5 pr-4 font-medium text-[#F4F4F5]">
                       {row.step}
                     </td>
-                    <td className="py-3 pr-4 font-mono tabular-nums text-[#FDA4AF]">
+                    <td className="py-2.5 pr-4 font-mono tabular-nums text-[#F43F5E]">
                       {row.manualMinutes} min
                     </td>
-                    <td className="py-3 pr-4 font-mono tabular-nums text-[#10B981]">
+                    <td className="py-2.5 pr-4 font-mono tabular-nums text-[#10B981]">
                       {row.launchGateSeconds} sec
                     </td>
-                    <td className="py-3 text-[#A1A1AA]">{row.notes}</td>
+                    <td className="py-2.5 text-[#A1A1AA]">{row.notes}</td>
                   </tr>
                 ))}
               </tbody>
@@ -277,103 +272,115 @@ export default function SubmissionJudgePackPage() {
           </div>
         </section>
 
-        {/* 4. Human vs. Agent Judgment Matrix */}
-        <section className="studio-panel rounded-2xl p-6">
-          <div className="mb-4 flex items-center gap-2 border-b border-white/[0.08] pb-3.5">
-            <Scale className="h-4 w-4 text-[#F59E0B]" />
-            <h2 className="text-sm font-semibold text-[#FAFAFA]">
-              Human vs. Agent Judgment Matrix (Why the Pause Gate Exists)
+        <section className="lg-surface rounded-lg p-5">
+          <div className="mb-3 flex items-center gap-2 border-b border-white/[0.08] pb-3">
+            <Scale className="h-4 w-4 text-[#F59E0B]" strokeWidth={1.75} />
+            <h2 className="text-sm font-semibold text-[#F4F4F5]">
+              Human vs. Agent Judgment Matrix
             </h2>
           </div>
 
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
             {JUDGMENT_MATRIX.map((item) => (
-              <div
-                key={item.area}
-                className="studio-subpanel flex flex-col justify-between rounded-xl p-4 text-xs"
-              >
-                <div>
-                  <h3 className="font-semibold text-[#FAFAFA]">{item.area}</h3>
-                  <div className="mt-3 flex items-start gap-2 text-[11px] leading-relaxed text-[#A1A1AA]">
-                    <Bot className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#38BDF8]" />
-                    <span>
-                      <strong className="text-[#7DD3FC]">Agent:</strong>{" "}
-                      {item.agentAutomates}
-                    </span>
-                  </div>
-                  <div className="mt-2.5 flex items-start gap-2 text-[11px] leading-relaxed text-[#E4E4E7]">
-                    <UserCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#F59E0B]" />
-                    <span>
-                      <strong className="text-[#FCD34D]">Founder:</strong>{" "}
-                      {item.founderDecides}
-                    </span>
-                  </div>
+              <div key={item.area} className="lg-elevated rounded-md p-3.5 text-xs">
+                <h3 className="font-semibold text-[#F4F4F5]">{item.area}</h3>
+                <div className="mt-2.5 flex items-start gap-2 text-[11px] leading-relaxed text-[#A1A1AA]">
+                  <Bot
+                    className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#38BDF8]"
+                    strokeWidth={1.75}
+                  />
+                  <span>
+                    <strong className="text-[#38BDF8]">Agent:</strong>{" "}
+                    {item.agentAutomates}
+                  </span>
+                </div>
+                <div className="mt-2 flex items-start gap-2 text-[11px] leading-relaxed text-[#F4F4F5]">
+                  <UserCheck
+                    className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#F59E0B]"
+                    strokeWidth={1.75}
+                  />
+                  <span>
+                    <strong className="text-[#F59E0B]">Founder:</strong>{" "}
+                    {item.founderDecides}
+                  </span>
                 </div>
               </div>
             ))}
           </div>
         </section>
 
-        {/* 5. Responsible AI & Limitations Statement */}
         <section className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <div className="studio-panel rounded-2xl p-6 text-xs">
-            <div className="flex items-center gap-2 text-sm font-semibold text-[#FAFAFA]">
-              <AlertTriangle className="h-4 w-4 text-[#F59E0B]" />
-              <span>Responsible AI & Explicit Non-Legal-Advice Disclaimer</span>
+          <div className="lg-surface rounded-lg p-5 text-xs">
+            <div className="flex items-center gap-2 text-sm font-semibold text-[#F4F4F5]">
+              <AlertTriangle
+                className="h-4 w-4 text-[#F59E0B]"
+                strokeWidth={1.75}
+              />
+              <span>Responsible AI & Non-Legal-Advice Disclaimer</span>
             </div>
-            <ul className="mt-3.5 list-disc space-y-2.5 pl-4 leading-relaxed text-[#D4D4D8]">
+            <ul className="mt-3 list-disc space-y-2 pl-4 leading-relaxed text-[#A1A1AA]">
               <li>
-                <strong>Not Legal Advice:</strong> LaunchGate is a pre-launch
-                adversarial compliance red-teaming tool, not a law firm or
-                substitute for qualified EU/UK/US counsel.
+                <strong className="text-[#F4F4F5]">Not Legal Advice:</strong>{" "}
+                LaunchGate is an adversarial red-teaming and decision-logging
+                workbench, not a substitute for qualified EU/UK/US counsel.
               </li>
               <li>
-                <strong>Anti-Hallucination Grounding:</strong> Every citation is
-                constrained to a curated 35-article statutory corpus (updated
-                through 2024–2026 frameworks including EU AI Act Art. 50, EmpCo
-                Directive 2024/825, and UK DMCC Act 2024).
+                <strong className="text-[#F4F4F5]">
+                  Anti-Hallucination Grounding:
+                </strong>{" "}
+                All citations are constrained to the 35-article statutory corpus
+                (GDPR, DSA, AI Act Art. 50, EmpCo 2024/825, UK DMCC 2024, FTC).
               </li>
               <li>
-                <strong>Mandatory Human Accountability:</strong> The AI never
-                auto-publishes or auto-approves copy; founders must adjudicate
-                every risk and can escalate blockers with counsel questions.
+                <strong className="text-[#F4F4F5]">
+                  Mandatory Human Accountability:
+                </strong>{" "}
+                LaunchGate never auto-publishes or auto-approves copy; founders
+                must adjudicate every finding or escalate blockers.
               </li>
             </ul>
           </div>
 
-          <div className="studio-panel rounded-2xl p-6 text-xs">
-            <div className="flex items-center gap-2 text-sm font-semibold text-[#FAFAFA]">
-              <Lock className="h-4 w-4 text-[#10B981]" />
-              <span>Privacy Posture, SSRF Security & Known Limitations</span>
+          <div className="lg-surface rounded-lg p-5 text-xs">
+            <div className="flex items-center gap-2 text-sm font-semibold text-[#F4F4F5]">
+              <Lock className="h-4 w-4 text-[#10B981]" strokeWidth={1.75} />
+              <span>Privacy Posture, SSRF Security & Limitations</span>
             </div>
-            <ul className="mt-3.5 list-disc space-y-2.5 pl-4 leading-relaxed text-[#D4D4D8]">
+            <ul className="mt-3 list-disc space-y-2 pl-4 leading-relaxed text-[#A1A1AA]">
               <li>
-                <strong>Zero Server-Side Persistence:</strong> No database is
-                used. Founder copy, rationales, and SHA-256 receipts live in the
-                browser session only and are never stored server-side.
+                <strong className="text-[#F4F4F5]">
+                  Zero Server-Side Persistence:
+                </strong>{" "}
+                No database is used. Copy, rationales, and SHA-256 receipts
+                stay in the browser session.
               </li>
               <li>
-                <strong>SSRF-Hardened URL Fetcher:</strong> Live URL scraping
-                validates DNS records and blocks loopback, RFC1918 private
-                networks, and cloud metadata IPs.
+                <strong className="text-[#F4F4F5]">
+                  SSRF-Hardened Scraper:
+                </strong>{" "}
+                DNS resolution validates every host and blocks loopback, RFC1918
+                private ranges, and cloud metadata IPs.
               </li>
               <li>
-                <strong>Known Failure Modes:</strong> Heavy client-rendered SPAs
-                or bot-walled sites may block server-side HTML fetch (mitigated
-                by direct copy paste); free-tier LLM rate limits automatically
-                fall back to Offline Grounded Mode without crashing.
+                <strong className="text-[#F4F4F5]">Known Limitations:</strong>{" "}
+                Bot-walled SPAs may block server HTML fetch (use Paste Copy);
+                free-tier rate limits smoothly fall back to Offline Grounded
+                Mode.
               </li>
             </ul>
           </div>
         </section>
 
-        <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.08] pt-4 text-[11px] text-[#8E8E98]">
+        <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.08] pt-4 text-[11px] text-[#71717A]">
           <span className="flex items-center gap-1.5">
-            <ShieldCheck className="h-3.5 w-3.5 text-[#10B981]" />
-            Built for HETIC 2026 — AI Agents for Founders Challenge
+            <ShieldCheck
+              className="h-3.5 w-3.5 text-[#10B981]"
+              strokeWidth={1.75}
+            />
+            HETIC 2026 — AI Agents for Founders Challenge
           </span>
           <span className="font-mono">
-            LaunchGate v1.0 · Equal Access Open-Weight Stack
+            LaunchGate · Equal Access Open-Weight Stack
           </span>
         </footer>
       </main>

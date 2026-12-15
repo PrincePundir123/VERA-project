@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { AlertCircle } from "lucide-react";
 import { CitationPopover } from "@/components/CitationPopover";
 import { CryptoLockPanel } from "@/components/CryptoLockPanel";
@@ -9,6 +9,7 @@ import { HumanAdjudicatorGate } from "@/components/HumanAdjudicatorGate";
 import { InputRail } from "@/components/InputRail";
 import { PipelineTraceBar } from "@/components/PipelineTraceBar";
 import { TopTelemetryBar } from "@/components/TopTelemetryBar";
+import { ToastStack, type ToastItem } from "@/components/compliance/ToastStack";
 import { FOUNDER_PRESETS } from "@/data/founder-presets";
 import { evaluateGatePolicy } from "@/lib/gate-policy";
 import type {
@@ -43,12 +44,20 @@ export default function HomePage() {
     null,
   );
   const [extraAdjudicationTokens, setExtraAdjudicationTokens] = useState(0);
+  const [toasts, setToasts] = useState<ToastItem[]>([]);
 
-  // Citation modal state
   const [citationModal, setCitationModal] = useState<{
     articleId: string | null;
     precedent: EnforcementCase | null;
   }>({ articleId: null, precedent: null });
+
+  const pushToast = useCallback((toast: Omit<ToastItem, "id">) => {
+    const id = `toast-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    setToasts((prev) => [...prev.slice(-3), { ...toast, id }]);
+    setTimeout(() => {
+      setToasts((prev) => prev.filter((item) => item.id !== id));
+    }, 4200);
+  }, []);
 
   const runAudit = async (override?: {
     copy?: string;
@@ -64,7 +73,13 @@ export default function HomePage() {
       override?.domSignals !== undefined ? override.domSignals : domSignals;
 
     if (effectiveCopy.trim().length < 12) {
-      setAuditError("Please enter at least 12 characters of launch copy.");
+      const msg = "Please enter at least 12 characters of launch copy.";
+      setAuditError(msg);
+      pushToast({
+        tone: "warning",
+        title: "Incomplete Input",
+        description: msg,
+      });
       return;
     }
 
@@ -92,10 +107,21 @@ export default function HomePage() {
       setDecisions({});
       setExtraAdjudicationTokens(0);
       setSelectedFindingId(data.findings[0]?.id ?? null);
+
+      pushToast({
+        tone: "warning",
+        title: "Audit Complete · Human Gate Locked",
+        description: `${data.findings.length} risk(s) surfaced. Adjudicate each item before SHA-256 lock.`,
+      });
     } catch (err) {
-      setAuditError(
-        err instanceof Error ? err.message : "Failed to execute audit.",
-      );
+      const msg =
+        err instanceof Error ? err.message : "Failed to execute audit.";
+      setAuditError(msg);
+      pushToast({
+        tone: "error",
+        title: "Audit Request Failed",
+        description: msg,
+      });
     } finally {
       setIsAuditing(false);
     }
@@ -141,7 +167,7 @@ export default function HomePage() {
   );
 
   return (
-    <div className="bg-studio-grid min-h-screen text-[#FAFAFA]">
+    <div className="min-h-screen overflow-x-hidden bg-[#09090B] text-[#F4F4F5]">
       <TopTelemetryBar
         telemetry={auditResult?.telemetry ?? null}
         extraAdjudicationTokens={extraAdjudicationTokens}
@@ -154,35 +180,16 @@ export default function HomePage() {
         telemetry={auditResult?.telemetry ?? null}
       />
 
-      <main className="mx-auto max-w-[1640px] px-4 py-5 sm:px-6">
-        {/* Compact Command Strip */}
-        <div className="no-print mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.06] pb-3 font-mono text-[10.5px] text-[#8E8E98]">
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="text-[#D4D4D8]">
-              COMPLIANCE STUDIO · EU / FR / UK / US
-            </span>
-            <span className="hidden text-white/15 sm:inline">/</span>
-            <span className="hidden sm:inline">35 Curated Statutes</span>
-            <span className="hidden text-white/15 sm:inline">/</span>
-            <span className="hidden sm:inline">18 Enforcement Fines</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-0.5 text-[#A1A1AA]">
-              Zero-Persistence Browser Session
-            </span>
-          </div>
-        </div>
-
+      <main className="mx-auto max-w-[1440px] px-4 py-4 sm:px-6">
         {auditError && (
-          <div className="mb-4 flex items-center gap-2 rounded-xl border border-[#F43F5E]/40 bg-[#F43F5E]/10 px-4 py-3 text-xs text-[#FDA4AF]">
-            <AlertCircle className="h-4 w-4 shrink-0 text-[#F43F5E]" />
-            <span>{auditError}</span>
+          <div className="no-print mb-3 flex items-center gap-2 rounded-md border border-[#F43F5E]/40 bg-[#F43F5E]/10 px-3 py-2 text-xs text-[#F43F5E]">
+            <AlertCircle className="h-4 w-4 shrink-0" strokeWidth={1.75} />
+            <span className="min-w-0 break-words">{auditError}</span>
           </div>
         )}
 
-        {/* Responsive 3-Pane Editorial Studio Workbench */}
-        <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
-          <div className="no-print lg:col-span-3">
+        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
+          <div className="no-print min-w-0 lg:col-span-3">
             <InputRail
               copy={copy}
               setCopy={(val) => {
@@ -194,6 +201,7 @@ export default function HomePage() {
               activePresetId={activePresetId}
               onSelectPreset={handleSelectPreset}
               onRunAudit={(override) => void runAudit(override)}
+              onNotify={pushToast}
               isAuditing={isAuditing}
               deterministicSignals={auditResult?.deterministicSignals ?? []}
               domSignals={domSignals}
@@ -203,7 +211,7 @@ export default function HomePage() {
             />
           </div>
 
-          <div className="no-print lg:col-span-5">
+          <div className="no-print min-w-0 lg:col-span-5">
             <FindingsFeed
               findings={findings}
               clearedClaims={auditResult?.clearedClaims ?? []}
@@ -218,13 +226,17 @@ export default function HomePage() {
             />
           </div>
 
-          <div className="lg:col-span-4">
+          <div className="min-w-0 lg:col-span-4">
             <HumanAdjudicatorGate
               findings={findings}
               selectedFinding={selectedFinding}
               onSelectFinding={setSelectedFindingId}
               decisions={decisions}
               onUpdateDecision={handleUpdateDecision}
+              onOpenCitation={(articleId, precedent = null) =>
+                setCitationModal({ articleId, precedent })
+              }
+              onNotify={pushToast}
               policy={policy}
               targetMarkets={auditResult?.targetMarkets ?? targetMarkets}
               onTelemetryTokens={(t) =>
@@ -237,6 +249,7 @@ export default function HomePage() {
                   decisions={decisions}
                   policy={policy}
                   extraAdjudicationTokens={extraAdjudicationTokens}
+                  onNotify={pushToast}
                   onReAuditCopy={(editedCopy) => {
                     setCopy(editedCopy);
                     setActivePresetId(null);
@@ -253,6 +266,13 @@ export default function HomePage() {
         articleId={citationModal.articleId}
         precedentCase={citationModal.precedent}
         onClose={() => setCitationModal({ articleId: null, precedent: null })}
+      />
+
+      <ToastStack
+        toasts={toasts}
+        onDismiss={(id) =>
+          setToasts((prev) => prev.filter((item) => item.id !== id))
+        }
       />
     </div>
   );
