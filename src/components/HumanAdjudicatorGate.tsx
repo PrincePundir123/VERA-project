@@ -242,7 +242,7 @@ function FindingAdjudicationForm({
   };
 
   return (
-    <div className="studio-panel rounded-xl p-4">
+    <div className="no-print studio-panel rounded-xl p-4">
       <div className="border-b border-[#27272A] pb-2.5">
         <div className="flex items-center justify-between gap-2">
           <span className="font-mono text-[10px] uppercase tracking-wider text-[#38BDF8]">
@@ -500,7 +500,7 @@ export function HumanAdjudicatorGate({
   return (
     <aside className="space-y-4 lg:sticky lg:top-16">
       {/* Gate Status Header */}
-      <div className="studio-panel rounded-xl p-4">
+      <div className="no-print studio-panel rounded-xl p-4">
         <div className="flex items-start justify-between gap-2">
           <div className="flex items-center gap-2">
             {policy.canLock ? (

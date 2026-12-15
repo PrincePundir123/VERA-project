@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { AlertCircle } from "lucide-react";
 import { CitationPopover } from "@/components/CitationPopover";
+import { CryptoLockPanel } from "@/components/CryptoLockPanel";
 import { FindingsFeed } from "@/components/FindingsFeed";
 import { HumanAdjudicatorGate } from "@/components/HumanAdjudicatorGate";
 import { InputRail } from "@/components/InputRail";
@@ -163,7 +164,7 @@ export default function HomePage() {
 
         {/* Responsive 3-Pane Editorial Studio Workbench (26% / 42% / 32% on desktop) */}
         <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
-          <div className="lg:col-span-3">
+          <div className="no-print lg:col-span-3">
             <InputRail
               copy={copy}
               setCopy={(val) => {
@@ -184,7 +185,7 @@ export default function HomePage() {
             />
           </div>
 
-          <div className="lg:col-span-5">
+          <div className="no-print lg:col-span-5">
             <FindingsFeed
               findings={findings}
               clearedClaims={auditResult?.clearedClaims ?? []}
@@ -209,6 +210,20 @@ export default function HomePage() {
               targetMarkets={auditResult?.targetMarkets ?? targetMarkets}
               onTelemetryTokens={(t) =>
                 setExtraAdjudicationTokens((prev) => prev + t)
+              }
+              lockPanelSlot={
+                <CryptoLockPanel
+                  key={auditResult?.auditId ?? "no-audit"}
+                  auditResult={auditResult}
+                  decisions={decisions}
+                  policy={policy}
+                  extraAdjudicationTokens={extraAdjudicationTokens}
+                  onReAuditCopy={(editedCopy) => {
+                    setCopy(editedCopy);
+                    setActivePresetId(null);
+                    void runAudit({ copy: editedCopy });
+                  }}
+                />
               }
             />
           </div>
