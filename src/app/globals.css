@@ -2,12 +2,13 @@
 
 @theme inline {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-serif: var(--font-serif), Georgia, Cambria, "Times New Roman", serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  --color-obsidian: #09090b;
-  --color-panel: #111114;
-  --color-panel-elevated: #16161b;
-  --color-border-subtle: #27272a;
+  --color-obsidian: #060608;
+  --color-panel: #0f0f13;
+  --color-panel-elevated: #16161c;
+  --color-border-subtle: rgba(255, 255, 255, 0.08);
   --color-ink: #fafafa;
   --color-ink-muted: #a1a1aa;
   --color-risk: #f43f5e;
@@ -19,9 +20,10 @@
 @layer base {
   html,
   body {
-    background-color: #09090b;
+    background-color: #060608;
     color: #fafafa;
     font-family: var(--font-sans);
+    letter-spacing: -0.011em;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -30,18 +32,60 @@
   pre,
   .font-mono {
     font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
   }
 }
 
+.font-editorial {
+  font-family: var(--font-serif);
+  letter-spacing: -0.015em;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.bg-studio-grid {
+  background-color: #060608;
+  background-image:
+    radial-gradient(
+      ellipse 70% 45% at 50% -10%,
+      rgba(56, 189, 248, 0.09),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 45% 35% at 88% 12%,
+      rgba(244, 63, 94, 0.05),
+      transparent 70%
+    ),
+    linear-gradient(to right, rgba(255, 255, 255, 0.024) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.024) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+}
+
 .studio-panel {
-  background-color: #111114;
-  border: 1px solid #27272a;
-  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.04);
+  background: linear-gradient(
+    180deg,
+    rgba(20, 20, 26, 0.9) 0%,
+    rgba(13, 13, 17, 0.92) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.07),
+    0 18px 42px -24px rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(18px);
 }
 
 .studio-subpanel {
-  background-color: #0c0c0f;
-  border: 1px solid #27272a;
+  background: rgba(9, 9, 12, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.03);
+}
+
+.glass-pill {
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(12px);
 }
 
 /* Thin Obsidian Scrollbars */
@@ -51,16 +95,16 @@
 }
 
 ::-webkit-scrollbar-track {
-  background: #09090b;
+  background: #060608;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #27272a;
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #3f3f46;
+  background: rgba(255, 255, 255, 0.24);
 }
 
 /* Clean Print-to-PDF Styles for Clearance Certificate */

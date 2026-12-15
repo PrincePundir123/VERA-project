@@ -175,16 +175,25 @@ export function CryptoLockPanel({
 
   return (
     <div className="space-y-4">
-      {/* Sign & Lock Gate CTA */}
-      <div className="no-print studio-panel rounded-xl p-4">
+      {/* Sign & Lock Notary CTA */}
+      <div className="no-print studio-panel rounded-2xl p-4">
+        <div className="mb-2.5 flex items-center justify-between">
+          <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#8E8E98]">
+            04 · Cryptographic Notary Seal
+          </span>
+          <span className="font-mono text-[10px] text-[#71717A]">
+            Web Crypto SHA-256
+          </span>
+        </div>
+
         <button
           type="button"
           disabled={!policy.canLock || !auditResult || isLocking}
           onClick={() => void handleSignAndLock()}
-          className={`flex w-full items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-xs font-semibold transition ${
+          className={`flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-xs font-semibold transition ${
             policy.canLock && auditResult
-              ? "bg-[#10B981] text-[#09090B] hover:bg-[#34D399]"
-              : "cursor-not-allowed border border-[#27272A] bg-[#09090B] text-[#A1A1AA] opacity-60"
+              ? "bg-[#10B981] text-[#060608] shadow-[0_0_28px_-6px_rgba(16,185,129,0.65)] hover:bg-[#34D399]"
+              : "cursor-not-allowed border border-white/[0.08] bg-[#07070A] text-[#8E8E98] opacity-65"
           }`}
         >
           {policy.canLock ? (
@@ -194,7 +203,7 @@ export function CryptoLockPanel({
           )}
           <span>
             {isLocking
-              ? "Computing SHA-256 Digest..."
+              ? "Sealing SHA-256 Digest..."
               : policy.canLock
                 ? "Sign & Lock Launch Decision"
                 : `Sign & Export Locked (${policy.adjudicatedCount} / ${policy.totalFindings} Adjudicated)`}
@@ -202,9 +211,8 @@ export function CryptoLockPanel({
         </button>
 
         {!policy.canLock && policy.totalFindings > 0 && (
-          <p className="mt-2 text-center text-[11px] text-[#A1A1AA]">
-            Adjudicate every flagged risk above before signing your clearance
-            certificate.
+          <p className="mt-2 text-center text-[11px] text-[#8E8E98]">
+            Resolve every flagged risk above to unlock cryptographic sign-off.
           </p>
         )}
       </div>
@@ -216,47 +224,45 @@ export function CryptoLockPanel({
           initial={{ opacity: 0, y: 6 }}
           animate={
             isTampered
-              ? { opacity: 1, y: 0, x: [0, -5, 5, -4, 4, 0] }
+              ? { opacity: 1, y: 0, x: [0, -6, 6, -4, 4, 0] }
               : { opacity: 1, y: 0 }
           }
           transition={{ duration: 0.28 }}
-          className={`no-print rounded-xl border p-4 ${
+          className={`no-print rounded-2xl border p-4 backdrop-blur-xl ${
             isTampered
-              ? "border-[#F43F5E]/70 bg-[#F43F5E]/10"
-              : "border-[#10B981]/50 bg-[#10B981]/5"
+              ? "border-[#F43F5E]/70 bg-[#F43F5E]/10 shadow-[0_0_32px_-10px_rgba(244,63,94,0.6)]"
+              : "border-[#10B981]/50 bg-[#10B981]/[0.06] shadow-[0_0_32px_-12px_rgba(16,185,129,0.5)]"
           }`}
         >
           {/* Status Banner */}
-          <div className="flex items-start justify-between gap-2">
-            <div className="flex items-center gap-2">
-              {isTampered ? (
-                <AlertOctagon className="h-5 w-5 shrink-0 text-[#F43F5E]" />
-              ) : (
-                <ShieldCheck className="h-5 w-5 shrink-0 text-[#10B981]" />
-              )}
-              <div>
-                <h3
-                  className={`text-xs font-bold uppercase tracking-wider ${
-                    isTampered ? "text-[#FDA4AF]" : "text-[#6EE7B7]"
-                  }`}
-                >
-                  {isTampered
-                    ? "APPROVAL INVALIDATED — COPY MODIFIED AFTER SIGN-OFF"
-                    : "VERIFIED · SHA-256 CRYPTOGRAPHIC RECEIPT"}
-                </h3>
-                <p className="text-[11px] text-[#D4D4D8]">
-                  {isTampered
-                    ? "Live SHA-256 mismatch detected. Export is locked until restored or re-audited."
-                    : `Clearance: ${report.clearanceLevel} · Saved ${report.timeSaved.manualHours} hrs → ${report.timeSaved.launchGateMinutes} min`}
-                </p>
-              </div>
+          <div className="flex items-start gap-2.5">
+            {isTampered ? (
+              <AlertOctagon className="h-5 w-5 shrink-0 text-[#F43F5E]" />
+            ) : (
+              <ShieldCheck className="h-5 w-5 shrink-0 text-[#10B981]" />
+            )}
+            <div>
+              <h3
+                className={`text-xs font-bold uppercase tracking-wider ${
+                  isTampered ? "text-[#FDA4AF]" : "text-[#6EE7B7]"
+                }`}
+              >
+                {isTampered
+                  ? "APPROVAL INVALIDATED — COPY MODIFIED AFTER SIGN-OFF"
+                  : "VERIFIED · SHA-256 CRYPTOGRAPHIC RECEIPT"}
+              </h3>
+              <p className="mt-0.5 text-[11px] text-[#D4D4D8]">
+                {isTampered
+                  ? "Live SHA-256 mismatch detected. Export locked until restored or re-audited."
+                  : `Clearance: ${report.clearanceLevel} · Saved ${report.timeSaved.manualHours}h → ${report.timeSaved.launchGateMinutes}m`}
+              </p>
             </div>
           </div>
 
           {/* SHA-256 Hash Box */}
-          <div className="mt-3 space-y-1.5 rounded-lg border border-[#27272A] bg-[#09090B] p-2.5 font-mono text-[10px]">
+          <div className="mt-3 space-y-2 rounded-xl border border-white/10 bg-[#060608]/90 p-3 font-mono text-[10px]">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[#A1A1AA]">SIGNED SHA-256 DIGEST</span>
+              <span className="text-[#8E8E98]">SIGNED SHA-256 SEAL</span>
               <button
                 type="button"
                 onClick={() => void handleCopySha()}
@@ -270,19 +276,21 @@ export function CryptoLockPanel({
                 ) : (
                   <>
                     <Copy className="h-3 w-3" />
-                    <span>Copy Full Hash</span>
+                    <span>Copy Digest</span>
                   </>
                 )}
               </button>
             </div>
-            <div className="break-all text-[#10B981]">{receipt.sha256}</div>
+            <div className="break-all leading-relaxed text-[#6EE7B7]">
+              {receipt.sha256}
+            </div>
 
             {isTampered && verification && (
-              <div className="border-t border-[#27272A] pt-1.5">
+              <div className="border-t border-white/10 pt-2">
                 <span className="text-[#FDA4AF]">
                   LIVE COMPUTED HASH (MISMATCH):
                 </span>
-                <div className="break-all text-[#F43F5E]">
+                <div className="mt-0.5 break-all leading-relaxed text-[#F43F5E]">
                   {verification.computedHash}
                 </div>
               </div>
@@ -295,28 +303,28 @@ export function CryptoLockPanel({
               type="button"
               disabled={isTampered}
               onClick={handleDownloadMarkdown}
-              className="flex items-center justify-center gap-1.5 rounded-lg border border-[#27272A] bg-[#111114] px-3 py-2 text-[11px] font-semibold text-[#FAFAFA] transition hover:border-[#10B981]/60 disabled:cursor-not-allowed disabled:opacity-40"
+              className="flex items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-[#0B0B0F] px-3 py-2 text-[11px] font-semibold text-[#FAFAFA] transition hover:border-[#10B981]/60 disabled:cursor-not-allowed disabled:opacity-40"
             >
               <Download className="h-3.5 w-3.5 text-[#10B981]" />
-              <span>Export Markdown</span>
+              <span>Export .MD</span>
             </button>
             <button
               type="button"
               disabled={isTampered}
               onClick={handlePrintPdf}
-              className="flex items-center justify-center gap-1.5 rounded-lg border border-[#27272A] bg-[#111114] px-3 py-2 text-[11px] font-semibold text-[#FAFAFA] transition hover:border-[#38BDF8]/60 disabled:cursor-not-allowed disabled:opacity-40"
+              className="flex items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-[#0B0B0F] px-3 py-2 text-[11px] font-semibold text-[#FAFAFA] transition hover:border-[#38BDF8]/60 disabled:cursor-not-allowed disabled:opacity-40"
             >
               <Printer className="h-3.5 w-3.5 text-[#38BDF8]" />
-              <span>Print / PDF Cert</span>
+              <span>Print / PDF</span>
             </button>
           </div>
 
           {/* Interactive Live Tamper Detection Test */}
-          <div className="mt-4 space-y-2 border-t border-[#27272A] pt-3">
+          <div className="mt-4 space-y-2 border-t border-white/10 pt-3">
             <div className="flex items-center justify-between gap-2">
               <span className="flex items-center gap-1.5 text-[11px] font-semibold text-[#FAFAFA]">
                 <Sparkles className="h-3.5 w-3.5 text-[#F59E0B]" />
-                Simulate Post-Approval Copy Edit (Tamper Test)
+                Simulate Post-Approval Copy Edit
               </span>
               {isTampered && (
                 <button
@@ -330,24 +338,24 @@ export function CryptoLockPanel({
               )}
             </div>
             <p className="text-[10.5px] text-[#A1A1AA]">
-              Change even 1 character below — Web Crypto re-hashes live and
-              immediately invalidates the sign-off if copy drifts.
+              Edit even 1 character below to test live cryptographic tamper
+              detection.
             </p>
             <textarea
               value={tamperCopy}
               onChange={(e) => void handleTamperEdit(e.target.value)}
-              rows={5}
-              className={`w-full rounded-lg border bg-[#09090B] p-2.5 font-mono text-[11px] leading-relaxed text-[#FAFAFA] focus:outline-none ${
+              rows={4}
+              className={`w-full rounded-xl border bg-[#060608] p-2.5 font-mono text-[11px] leading-relaxed text-[#FAFAFA] focus:outline-none ${
                 isTampered
                   ? "border-[#F43F5E] focus:border-[#F43F5E]"
-                  : "border-[#27272A] focus:border-[#10B981]"
+                  : "border-white/10 focus:border-[#10B981]"
               }`}
             />
             {isTampered && (
               <button
                 type="button"
                 onClick={() => onReAuditCopy(tamperCopy)}
-                className="w-full rounded-lg bg-[#F43F5E] px-3 py-2 text-xs font-semibold text-[#FAFAFA] transition hover:bg-[#E11D48]"
+                className="w-full rounded-xl bg-[#F43F5E] px-3 py-2 text-xs font-semibold text-[#FAFAFA] transition hover:bg-[#E11D48]"
               >
                 Re-Audit Modified Copy
               </button>

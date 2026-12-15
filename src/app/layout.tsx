@@ -1,10 +1,18 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import { Instrument_Serif, Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
 const inter = Inter({
   subsets: ["latin"],
   variable: "--font-inter",
+  display: "swap",
+});
+
+const instrumentSerif = Instrument_Serif({
+  subsets: ["latin"],
+  weight: "400",
+  style: ["normal", "italic"],
+  variable: "--font-serif",
   display: "swap",
 });
 
@@ -28,9 +36,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${jetbrainsMono.variable} dark`}
+      className={`${inter.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable} dark`}
     >
-      <body className="min-h-screen bg-[#09090B] text-[#FAFAFA] antialiased selection:bg-[#38BDF8]/25 selection:text-[#FAFAFA]">
+      <body className="min-h-screen bg-[#060608] text-[#FAFAFA] antialiased selection:bg-[#38BDF8]/25 selection:text-[#FAFAFA]">
         {children}
       </body>
     </html>

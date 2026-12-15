@@ -20,10 +20,10 @@ interface PipelineTraceBarProps {
 }
 
 const DEFAULT_STAGE_LABELS = [
-  "1. Deterministic Scanner (0 tokens)",
-  "2. Legal Retriever (BM25)",
-  "3. Agent 1: Claim Extractor",
-  "4. Agent 2: Adversarial Red-Teamer",
+  { num: "01", label: "Deterministic Scanner", meta: "0 tokens" },
+  { num: "02", label: "Legal Retriever", meta: "BM25 · 35 Laws" },
+  { num: "03", label: "Claim Extractor", meta: "Agent 1" },
+  { num: "04", label: "Red-Team Auditor", meta: "Agent 2" },
 ];
 
 export function PipelineTraceBar({
@@ -38,11 +38,11 @@ export function PipelineTraceBar({
   }
 
   return (
-    <div className="no-print border-b border-[#27272A] bg-[#0C0C0F]">
-      <div className="mx-auto max-w-[1600px] px-4 py-2.5 sm:px-6">
+    <div className="no-print border-b border-white/[0.07] bg-[#09090D]/90 backdrop-blur-xl">
+      <div className="mx-auto max-w-[1640px] px-4 py-2.5 sm:px-6">
         {/* Offline Grounded Mode Notice */}
         {telemetry?.mode === "OFFLINE_GROUNDED" && telemetry.fallbackBanner && (
-          <div className="mb-2.5 flex items-start gap-2 rounded-lg border border-[#F59E0B]/35 bg-[#F59E0B]/10 px-3 py-2 text-xs text-[#FCD34D]">
+          <div className="mb-2.5 flex items-start gap-2 rounded-lg border border-[#F59E0B]/35 bg-[#F59E0B]/10 px-3 py-2 text-xs text-[#FDE68A]">
             <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#F59E0B]" />
             <div>
               <span className="font-semibold text-[#F59E0B]">
@@ -54,35 +54,49 @@ export function PipelineTraceBar({
         )}
 
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-2">
+          {/* Connected 4-Stage Rail */}
+          <div className="flex flex-wrap items-center gap-1.5">
             {isAuditing
-              ? DEFAULT_STAGE_LABELS.map((label) => (
-                  <div
-                    key={label}
-                    className="flex items-center gap-1.5 rounded-md border border-[#27272A] bg-[#111114] px-2.5 py-1 text-[11px] text-[#A1A1AA]"
-                  >
-                    <Loader2 className="h-3 w-3 animate-spin text-[#38BDF8]" />
-                    <span>{label}</span>
+              ? DEFAULT_STAGE_LABELS.map((item, idx) => (
+                  <div key={item.num} className="flex items-center gap-1.5">
+                    <div className="flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1 text-[11px] text-[#D4D4D8]">
+                      <Loader2 className="h-3 w-3 animate-spin text-[#38BDF8]" />
+                      <span className="font-mono text-[10px] text-[#71717A]">
+                        {item.num}
+                      </span>
+                      <span className="font-medium">{item.label}</span>
+                      <span className="hidden font-mono text-[10px] text-[#71717A] sm:inline">
+                        {item.meta}
+                      </span>
+                    </div>
+                    {idx < DEFAULT_STAGE_LABELS.length - 1 && (
+                      <span className="hidden h-px w-3 bg-white/15 md:inline-block" />
+                    )}
                   </div>
                 ))
-              : pipelineTrace.map((stage) => (
-                  <div
-                    key={stage.stageId}
-                    className="flex items-center gap-1.5 rounded-md border border-[#27272A] bg-[#111114] px-2.5 py-1 text-[11px]"
-                  >
-                    <CheckCircle2
-                      className={`h-3 w-3 ${
-                        stage.status === "FALLBACK"
-                          ? "text-[#F59E0B]"
-                          : "text-[#10B981]"
-                      }`}
-                    />
-                    <span className="font-medium text-[#FAFAFA]">
-                      {stage.label}
-                    </span>
-                    <span className="font-mono text-[10px] text-[#A1A1AA]">
-                      {stage.durationMs}ms · {stage.tokensUsed} tok
-                    </span>
+              : pipelineTrace.map((stage, idx) => (
+                  <div key={stage.stageId} className="flex items-center gap-1.5">
+                    <div className="flex items-center gap-2 rounded-lg border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 text-[11px]">
+                      <CheckCircle2
+                        className={`h-3 w-3 ${
+                          stage.status === "FALLBACK"
+                            ? "text-[#F59E0B]"
+                            : "text-[#10B981]"
+                        }`}
+                      />
+                      <span className="font-mono text-[10px] text-[#71717A]">
+                        0{idx + 1}
+                      </span>
+                      <span className="font-medium text-[#FAFAFA]">
+                        {stage.label}
+                      </span>
+                      <span className="font-mono text-[10px] tabular-nums text-[#8E8E98]">
+                        {stage.durationMs}ms · {stage.tokensUsed}t
+                      </span>
+                    </div>
+                    {idx < pipelineTrace.length - 1 && (
+                      <span className="hidden h-px w-3 bg-white/15 md:inline-block" />
+                    )}
                   </div>
                 ))}
           </div>
@@ -91,10 +105,10 @@ export function PipelineTraceBar({
             <button
               type="button"
               onClick={() => setDrawerOpen((prev) => !prev)}
-              className="flex items-center gap-1.5 rounded-md border border-[#27272A] bg-[#111114] px-2.5 py-1 text-[11px] font-medium text-[#A1A1AA] transition hover:border-[#3F3F46] hover:text-[#FAFAFA]"
+              className="flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-1 text-[11px] font-medium text-[#D4D4D8] transition hover:border-white/20 hover:bg-white/[0.06] hover:text-[#FAFAFA]"
             >
               <Terminal className="h-3 w-3 text-[#38BDF8]" />
-              <span>Agent Reasoning & Trace Drawer</span>
+              <span>Forensic Trace</span>
               {drawerOpen ? (
                 <ChevronUp className="h-3.5 w-3.5" />
               ) : (
@@ -110,30 +124,31 @@ export function PipelineTraceBar({
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: "auto" }}
               exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.2 }}
               className="overflow-hidden"
             >
               <div className="mt-3 grid grid-cols-1 gap-2.5 pb-1 md:grid-cols-2 xl:grid-cols-4">
-                {pipelineTrace.map((stage) => (
+                {pipelineTrace.map((stage, idx) => (
                   <div
                     key={stage.stageId}
-                    className="studio-panel rounded-lg p-3 text-xs"
+                    className="studio-subpanel rounded-xl p-3.5 text-xs"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-semibold text-[#FAFAFA]">
-                        {stage.label}
+                        0{idx + 1} · {stage.label}
                       </span>
-                      <span className="font-mono text-[10px] text-[#38BDF8]">
+                      <span className="rounded bg-[#38BDF8]/10 px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-[#38BDF8]">
                         {stage.durationMs}ms
                       </span>
                     </div>
-                    <div className="mt-1 flex items-center gap-1 font-mono text-[10px] text-[#A1A1AA]">
-                      <Cpu className="h-3 w-3" />
+                    <div className="mt-1.5 flex items-center gap-1.5 font-mono text-[10px] text-[#8E8E98]">
+                      <Cpu className="h-3 w-3 shrink-0" />
                       <span className="truncate">{stage.modelLabel}</span>
                     </div>
                     <p className="mt-2 text-[11px] leading-relaxed text-[#A1A1AA]">
                       {stage.summary}
                     </p>
-                    <ul className="mt-2 space-y-1 border-t border-[#27272A] pt-2 font-mono text-[10px] text-[#D4D4D8]">
+                    <ul className="mt-2.5 space-y-1 border-t border-white/[0.07] pt-2 font-mono text-[10px] text-[#D4D4D8]">
                       {stage.details.slice(0, 4).map((d, i) => (
                         <li key={i} className="truncate" title={d}>
                           {d}

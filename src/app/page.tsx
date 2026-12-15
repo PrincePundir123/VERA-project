@@ -141,7 +141,7 @@ export default function HomePage() {
   );
 
   return (
-    <div className="min-h-screen bg-[#09090B] text-[#FAFAFA]">
+    <div className="bg-studio-grid min-h-screen text-[#FAFAFA]">
       <TopTelemetryBar
         telemetry={auditResult?.telemetry ?? null}
         extraAdjudicationTokens={extraAdjudicationTokens}
@@ -154,15 +154,33 @@ export default function HomePage() {
         telemetry={auditResult?.telemetry ?? null}
       />
 
-      <main className="mx-auto max-w-[1600px] px-4 py-5 sm:px-6">
+      <main className="mx-auto max-w-[1640px] px-4 py-5 sm:px-6">
+        {/* Compact Command Strip */}
+        <div className="no-print mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.06] pb-3 font-mono text-[10.5px] text-[#8E8E98]">
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="text-[#D4D4D8]">
+              COMPLIANCE STUDIO · EU / FR / UK / US
+            </span>
+            <span className="hidden text-white/15 sm:inline">/</span>
+            <span className="hidden sm:inline">35 Curated Statutes</span>
+            <span className="hidden text-white/15 sm:inline">/</span>
+            <span className="hidden sm:inline">18 Enforcement Fines</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-0.5 text-[#A1A1AA]">
+              Zero-Persistence Browser Session
+            </span>
+          </div>
+        </div>
+
         {auditError && (
-          <div className="mb-4 flex items-center gap-2 rounded-lg border border-[#F43F5E]/40 bg-[#F43F5E]/10 px-4 py-2.5 text-xs text-[#FDA4AF]">
+          <div className="mb-4 flex items-center gap-2 rounded-xl border border-[#F43F5E]/40 bg-[#F43F5E]/10 px-4 py-3 text-xs text-[#FDA4AF]">
             <AlertCircle className="h-4 w-4 shrink-0 text-[#F43F5E]" />
             <span>{auditError}</span>
           </div>
         )}
 
-        {/* Responsive 3-Pane Editorial Studio Workbench (26% / 42% / 32% on desktop) */}
+        {/* Responsive 3-Pane Editorial Studio Workbench */}
         <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
           <div className="no-print lg:col-span-3">
             <InputRail
@@ -195,6 +213,7 @@ export default function HomePage() {
               onOpenCitation={(articleId, precedent = null) =>
                 setCitationModal({ articleId, precedent })
               }
+              onSelectPreset={handleSelectPreset}
               isAuditing={isAuditing}
             />
           </div>
