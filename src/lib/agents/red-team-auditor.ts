@@ -16,9 +16,21 @@ import {
   type LLMCallTelemetry,
   type MarketId,
   type RedTeamFinding,
+  type RegulatorPersona,
   type RetrievedArticle,
   type RetrievedCase,
 } from "@/types/launchgate";
+
+const PERSONA_INSTRUCTIONS: Record<RegulatorPersona, string> = {
+  MULTI_REGULATOR:
+    "EU CNIL/DGCCRF, UK CMA/ASA, and US FTC enforcement investigator",
+  CNIL_EU:
+    "French CNIL & EU Data Protection Inspector focusing relentlessly on GDPR Art. 5/6/7/12/13, pre-checked opt-ins, cookie consent, and silent AI model training",
+  DGCCRF_FR:
+    "French DGCCRF Consumer & Influencer Auditor focusing aggressively on Loi Influenceurs 2023-451 (#Publicité), UCPD fake urgency timers, hidden fees, and EmpCo greenwashing",
+  FTC_US:
+    "US FTC Enforcement Attorney focusing on FTC Section 5 deception, Operation AI Comply ROI claims, 16 CFR 255 endorsements, ROSCA click-to-cancel, and HIPAA/SEC marketing",
+};
 
 const NormalizedClearedStatusSchema = z.preprocess((val) => {
   if (typeof val !== "string") return val;
@@ -178,6 +190,24 @@ const RULE_TEMPLATES: Record<string, RuleTemplate> = {
       "Is the Privacy Notice loaded dynamically after hydration/cookie banner interaction, or is it genuinely missing from the footer and signup form?",
     suggestedRewrite:
       "Add a visible 'Privacy Notice' link immediately below the email submit button explaining purpose, retention, and opt-out rights.",
+  },
+  "DET-HIPAA-PHI": {
+    title: "Health / PHI Identifiers or Cure Guarantee Exposed in Copy",
+    attack: (j) =>
+      `Under ${j}, publishing patient identifiers (MRN, SSN, diagnosis) or promising guaranteed medical cures triggers HIPAA Safe Harbor and FTC Section 5 health-claim enforcement.`,
+    counterEvidenceQuestion:
+      "Are these patient records strictly synthetic placeholders, and do you hold peer-reviewed clinical trial evidence plus executed HIPAA BAAs?",
+    suggestedRewrite:
+      "Remove all patient identifiers and replace cure promises with clinically scoped outcomes (results vary; consult a licensed clinician).",
+  },
+  "DET-SEC-GUARANTEED-YIELD": {
+    title: "Promissory 'Guaranteed / Risk-Free Yield' Financial Claim",
+    attack: (j) =>
+      `Under ${j}, advertising guaranteed APY or risk-free financial returns without principal-risk disclosures triggers SEC anti-fraud and consumer marketing sanctions.`,
+    counterEvidenceQuestion:
+      "Is this yield backed by sovereign/insured custody with documented prospectus disclosures, or is it an unverified variable rate?",
+    suggestedRewrite:
+      "Historical variable yield up to X% APY (not guaranteed; capital at risk; see full risk disclosures).",
   },
 };
 
@@ -397,6 +427,7 @@ function sanitizeLLMOutput(
 export async function runRedTeamAuditorAgent(params: {
   copy: string;
   targetMarkets: MarketId[];
+  regulatorPersona?: RegulatorPersona;
   signals: DeterministicSignal[];
   claims: ExtractedClaim[];
   retrievedArticles: RetrievedArticle[];
@@ -407,9 +438,11 @@ export async function runRedTeamAuditorAgent(params: {
   telemetry: LLMCallTelemetry;
 }> {
   const fallback = buildOfflineRedTeamFallback(params);
+  const persona = params.regulatorPersona ?? "MULTI_REGULATOR";
+  const personaFraming = PERSONA_INSTRUCTIONS[persona];
 
   const systemPrompt = `You are LaunchGate Agent 2 (Adversarial GTM Geo-Compliance Red-Teamer).
-Think like an aggressive EU CNIL/DGCCRF, UK CMA/ASA, and US FTC enforcement investigator auditing startup launch copy BEFORE launch.
+Adopt the mindset of a ${personaFraming} auditing startup launch copy BEFORE launch.
 Rules:
 1. Ground EVERY finding ONLY in the provided retrieved legal article IDs and enforcement case IDs. Never invent IDs.
 2. Quote the EXACT offending sentence/clause from the copy in "verbatimQuote".

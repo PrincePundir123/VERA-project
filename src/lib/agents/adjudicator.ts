@@ -6,6 +6,7 @@ import type {
   LegalArticle,
   MarketId,
   RedTeamFinding,
+  RegulatorPersona,
 } from "@/types/launchgate";
 
 export const AdjudicatorOutputSchema = z.object({
@@ -90,6 +91,7 @@ export async function runAdjudicatorAgent(params: {
   finding: RedTeamFinding;
   founderDefense?: string;
   targetMarkets: MarketId[];
+  regulatorPersona?: RegulatorPersona;
 }): Promise<AdjudicateResponse> {
   const article = getArticleById(params.finding.primaryArticleId);
 
@@ -126,7 +128,8 @@ export async function runAdjudicatorAgent(params: {
   const defense = (params.founderDefense ?? "").trim();
   const fallback = evaluateDefenseFallback(params.finding, defense, article);
 
-  const systemPrompt = `You are LaunchGate Agent 3 (Human-Checkpoint Legal Adjudicator).
+  const persona = params.regulatorPersona ?? "MULTI_REGULATOR";
+  const systemPrompt = `You are LaunchGate Agent 3 (Human-Checkpoint Legal Adjudicator, Persona: ${persona}).
 A startup founder is challenging or defending a red-team compliance finding.
 Be rigorous, fair, and constructive:
 - PUSHBACK if the defense is lazy ("ignore", "everyone does it", "we are small", vague promises without proof) or fails to resolve the cited statutory test.

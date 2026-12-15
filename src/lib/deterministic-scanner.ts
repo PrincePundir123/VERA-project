@@ -162,6 +162,30 @@ const DETERMINISTIC_RULES: RuleDefinition[] = [
     suggestedArticleIds: ["AIACT-Art50-1", "AIACT-Art50-4", "FTC-AIClaims"],
     jurisdictions: ["EU", "FR_EU_MARKETING", "US"],
   },
+  {
+    ruleId: "DET-HIPAA-PHI",
+    label: "Health / PHI Identifiers or Cure Guarantee in Copy",
+    category: "AI_DATA_PRACTICE",
+    severity: "CRITICAL",
+    pattern:
+      /(\bMRN-\d+\b|\b\d{3}-\d{2}-\d{4}\b|patient\s+name\s*:|guaranteed\s+cure|100%\s+remission)/i,
+    reason:
+      "Exposing patient identifiers (MRN, SSN, diagnosis) or promising guaranteed medical cures triggers HIPAA Safe Harbor and FTC Section 5 health-claim enforcement.",
+    suggestedArticleIds: ["FTC-Sec5", "GDPR-Art6", "GDPR-Art13"],
+    jurisdictions: ["US", "EU", "UK"],
+  },
+  {
+    ruleId: "DET-SEC-GUARANTEED-YIELD",
+    label: "Promissory 'Guaranteed / Risk-Free Yield' Financial Claim",
+    category: "UNSUBSTANTIATED_CLAIM",
+    severity: "CRITICAL",
+    pattern:
+      /(guaranteed\s+\d+%?\s*.*apy|risk-?free\s+apy|guaranteed\s+.*yield|guaranteed\s+returns?)/i,
+    reason:
+      "Promising guaranteed or risk-free financial returns without principal-risk disclosures violates SEC anti-fraud standards, FTC Section 5, and EU UCPD.",
+    suggestedArticleIds: ["FTC-Sec5", "UCPD-Art6", "UK-ASA-CAP3"],
+    jurisdictions: ["US", "EU", "UK"],
+  },
 ];
 
 function extractContainingSentence(text: string, matchIndex: number): string {

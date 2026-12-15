@@ -180,6 +180,32 @@ export function retrieveLegalContext({
     signals.flatMap((s) => s.suggestedArticleIds),
   );
 
+  const hasAiTerms =
+    /\b(ai|artificial intelligence|llm|foundation model|chatbot|machine learning|copilot|autonomous|avatar|prompts)\b/i.test(
+      copy,
+    );
+  const hasClimateTerms =
+    /\b(climate|carbon|eco-?friendly|sustainable|emissions|residue|recyclable|offset|lca)\b/i.test(
+      copy,
+    );
+  const hasFintechTerms =
+    /\b(apy|yield|treasury|investment|returns?|fintech|capital)\b/i.test(
+      copy,
+    );
+
+  const CLIMATE_ARTICLE_IDS = new Set([
+    "EU-EMP-GreenClaims",
+    "UK-ASA-CAP11",
+    "FTC-GreenGuides",
+    "UCPD-Art6",
+  ]);
+  const FINTECH_ARTICLE_IDS = new Set([
+    "UCPD-Art6",
+    "UCPD-Art7",
+    "FTC-Sec5",
+    "UK-ASA-CAP3",
+  ]);
+
   const scoredArticles: RetrievedArticle[] = [];
 
   LEGAL_CORPUS.forEach((article, idx) => {
@@ -188,17 +214,38 @@ export function retrieveLegalContext({
     );
     if (!matchesJurisdiction) return;
 
-    const bm25 = computeBm25Score(
+    const rawBm25 = computeBm25Score(
       queryTokens,
       ARTICLE_STATS.docTokens[idx],
       ARTICLE_STATS,
     );
 
     const matchReasons: string[] = [];
+    const isAiArticle =
+      article.id === "FTC-AIClaims" || article.id.startsWith("AIACT-");
+    let bm25 = rawBm25;
+
+    if (isAiArticle && !hasAiTerms && !signalBoostIds.has(article.id)) {
+      bm25 = rawBm25 * 0.25;
+      if (rawBm25 > 0) {
+        matchReasons.push("Non-AI domain dampened (x0.25)");
+      }
+    }
+
     let score = bm25;
 
     if (bm25 > 0) {
       matchReasons.push(`BM25=${bm25.toFixed(2)}`);
+    }
+
+    if (hasClimateTerms && CLIMATE_ARTICLE_IDS.has(article.id)) {
+      score += 3.5;
+      matchReasons.push("Climate domain boost (+3.5)");
+    }
+
+    if (hasFintechTerms && FINTECH_ARTICLE_IDS.has(article.id)) {
+      score += 2.5;
+      matchReasons.push("Fintech domain boost (+2.5)");
     }
 
     if (signalBoostIds.has(article.id)) {
@@ -206,7 +253,6 @@ export function retrieveLegalContext({
       matchReasons.push("Pre-flight signal boost (+6.0)");
     }
 
-    // Direct jurisdiction priority weighting (exact user-selected market vs expanded)
     const directMarketMatch = article.jurisdictions.some((m) =>
       targetMarkets.includes(m),
     );

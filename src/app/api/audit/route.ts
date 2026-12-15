@@ -7,6 +7,7 @@ import { aggregateTelemetry } from "@/lib/llm-provider";
 import { retrieveLegalContext } from "@/lib/retriever";
 import {
   MarketIdSchema,
+  RegulatorPersonaSchema,
   type AuditResponse,
   type PipelineStageTrace,
 } from "@/types/launchgate";
@@ -31,6 +32,7 @@ const AuditRequestSchema = z.object({
   targetMarkets: z
     .array(MarketIdSchema)
     .min(1, "Select at least one target market."),
+  regulatorPersona: RegulatorPersonaSchema.optional().default("MULTI_REGULATOR"),
   sourceUrl: z.string().optional(),
   domSignals: DomSignalsSchema.optional(),
 });
@@ -52,7 +54,8 @@ export async function POST(request: Request) {
       );
     }
 
-    const { copy, targetMarkets, sourceUrl, domSignals } = parsed.data;
+    const { copy, targetMarkets, regulatorPersona, sourceUrl, domSignals } =
+      parsed.data;
     const pipelineTrace: PipelineStageTrace[] = [];
 
     // Stage 1: Zero-token Deterministic Pre-Flight Scanner
@@ -124,6 +127,7 @@ export async function POST(request: Request) {
     const redTeamResult = await runRedTeamAuditorAgent({
       copy,
       targetMarkets,
+      regulatorPersona,
       signals: deterministicSignals,
       claims: claimResult.claims,
       retrievedArticles,

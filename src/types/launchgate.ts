@@ -3,6 +3,14 @@ import { z } from "zod";
 export const MarketIdSchema = z.enum(["EU", "FR_EU_MARKETING", "UK", "US"]);
 export type MarketId = z.infer<typeof MarketIdSchema>;
 
+export const RegulatorPersonaSchema = z.enum([
+  "MULTI_REGULATOR",
+  "CNIL_EU",
+  "DGCCRF_FR",
+  "FTC_US",
+]);
+export type RegulatorPersona = z.infer<typeof RegulatorPersonaSchema>;
+
 export const SeveritySchema = z.enum(["CRITICAL", "HIGH", "MEDIUM"]);
 export type Severity = z.infer<typeof SeveritySchema>;
 
@@ -306,4 +314,35 @@ export interface LaunchClearanceReport {
     articleId: string;
   }>;
   markdownReport: string;
+}
+
+export interface ReadinessScoreSummary {
+  score: number;
+  initialScore: number;
+  statusLabel: "BLOCKED" | "AT_RISK" | "READY";
+  exposureSummary: string;
+  resolvedCount: number;
+  totalCount: number;
+}
+
+export interface WorkbenchChainEntry {
+  sequence: number;
+  auditId: string;
+  lockedAt: string;
+  clearanceLevel: GatePolicyEvaluation["clearanceLevel"];
+  targetMarkets: MarketId[];
+  approvedCopyPreview: string;
+  previousHash: string;
+  receiptHash: string;
+  entryHash: string;
+  receipt: DecisionLockReceipt;
+}
+
+export interface WorkbenchChainReport {
+  isValid: boolean;
+  checkedAt: string;
+  entryCount: number;
+  headHash: string;
+  brokenSequences: number[];
+  reason?: string;
 }

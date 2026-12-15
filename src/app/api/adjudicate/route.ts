@@ -1,7 +1,11 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { runAdjudicatorAgent } from "@/lib/agents/adjudicator";
-import { MarketIdSchema, RedTeamFindingSchema } from "@/types/launchgate";
+import {
+  MarketIdSchema,
+  RedTeamFindingSchema,
+  RegulatorPersonaSchema,
+} from "@/types/launchgate";
 
 export const runtime = "nodejs";
 
@@ -10,6 +14,7 @@ const AdjudicateRequestSchema = z.object({
   finding: RedTeamFindingSchema,
   founderDefense: z.string().optional(),
   targetMarkets: z.array(MarketIdSchema).min(1),
+  regulatorPersona: RegulatorPersonaSchema.optional().default("MULTI_REGULATOR"),
 });
 
 export async function POST(request: Request) {
@@ -28,7 +33,8 @@ export async function POST(request: Request) {
       );
     }
 
-    const { action, finding, founderDefense, targetMarkets } = parsed.data;
+    const { action, finding, founderDefense, targetMarkets, regulatorPersona } =
+      parsed.data;
 
     if (action === "CHALLENGE" && (!founderDefense || !founderDefense.trim())) {
       return NextResponse.json(
@@ -45,6 +51,7 @@ export async function POST(request: Request) {
       finding,
       founderDefense,
       targetMarkets,
+      regulatorPersona,
     });
 
     return NextResponse.json(result, { status: 200 });
