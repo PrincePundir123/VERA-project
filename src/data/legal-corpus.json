@@ -1,0 +1,549 @@
+[
+  {
+    "id": "GDPR-Art5",
+    "jurisdiction": "European Union (GDPR)",
+    "jurisdictions": ["EU", "FR_EU_MARKETING"],
+    "regulation": "EU General Data Protection Regulation (2016/679)",
+    "article": "Article 5",
+    "title": "Principles of Lawfulness, Fairness, Transparency & Purpose Limitation",
+    "summary": "Personal data must be processed lawfully, fairly, and transparently, collected for specified, explicit, and legitimate purposes, and limited to what is necessary (data minimization). Repurposing customer workspace data for silent AI model training violates purpose limitation unless explicitly disclosed with a valid legal basis.",
+    "redFlags": [
+      "we may use your data to improve our AI models",
+      "train our models on your workspace data",
+      "silent secondary use of uploaded customer data",
+      "vague 'service improvement' clauses for model training"
+    ],
+    "founderChecklist": "Separate core product hosting from AI model training, limit collection to strictly necessary fields, and surface training disclosures upfront rather than burying them in footers.",
+    "officialSourceLabel": "Regulation (EU) 2016/679, Art. 5(1)(a)-(c)"
+  },
+  {
+    "id": "GDPR-Art6",
+    "jurisdiction": "European Union (GDPR)",
+    "jurisdictions": ["EU", "FR_EU_MARKETING"],
+    "regulation": "EU General Data Protection Regulation (2016/679)",
+    "article": "Article 6",
+    "title": "Lawfulness of Processing (Legal Basis Required Before Collection)",
+    "summary": "Every personal data processing activity requires at least one of six valid legal bases (consent, contract necessity, legal obligation, vital interests, public task, or legitimate interest). Founders cannot rely on 'contract necessity' or vague 'legitimate interest' to justify behavioral advertising or foundation model training on customer data.",
+    "redFlags": [
+      "using customer workspace inputs for AI training without opt-in consent",
+      "bundling marketing tracking as 'necessary for service'",
+      "scraping public profiles for lead enrichment without Art. 6 justification"
+    ],
+    "founderChecklist": "Map every data flow (signup, analytics, marketing emails, AI training) to an explicit Art. 6 legal basis before launch.",
+    "officialSourceLabel": "Regulation (EU) 2016/679, Art. 6(1)(a)-(f)"
+  },
+  {
+    "id": "GDPR-Art7",
+    "jurisdiction": "European Union (GDPR)",
+    "jurisdictions": ["EU", "FR_EU_MARKETING"],
+    "regulation": "EU General Data Protection Regulation (2016/679)",
+    "article": "Article 7",
+    "title": "Conditions for Consent (No Pre-Checked Boxes, Easy Withdrawal)",
+    "summary": "Consent must be freely given, specific, informed, unambiguous, and verifiable. Pre-ticked checkboxes, bundled terms, or making withdrawal harder than giving consent render consent invalid under GDPR Art. 7 and Recital 32.",
+    "redFlags": [
+      "pre-checked newsletter or marketing checkbox",
+      "by signing up you agree to receive promotional emails",
+      "bundled consent inside Terms of Service",
+      "no one-click unsubscribe or preference withdrawal"
+    ],
+    "founderChecklist": "Keep all marketing, cookie, and AI-training checkboxes unchecked by default, record timestamped proof of opt-in, and ensure withdrawal is as easy as sign-up.",
+    "officialSourceLabel": "Regulation (EU) 2016/679, Art. 7 & Recital 32"
+  },
+  {
+    "id": "GDPR-Art12",
+    "jurisdiction": "European Union (GDPR)",
+    "jurisdictions": ["EU", "FR_EU_MARKETING"],
+    "regulation": "EU General Data Protection Regulation (2016/679)",
+    "article": "Article 12",
+    "title": "Transparent Information & Clear, Plain Language",
+    "summary": "Privacy disclosures and rights notices must be concise, transparent, intelligible, and easily accessible using clear and plain language. Burying critical data practices in 6pt footer text or dense legalese violates Art. 12.",
+    "redFlags": [
+      "hidden 6pt footer clause",
+      "opaque legalese hiding third-party data sharing",
+      "broken or missing privacy policy link on lead capture form"
+    ],
+    "founderChecklist": "Present layered, plain-English privacy summaries directly next to every email/signup form and test readability for non-lawyers.",
+    "officialSourceLabel": "Regulation (EU) 2016/679, Art. 12(1)"
+  },
+  {
+    "id": "GDPR-Art13",
+    "jurisdiction": "European Union (GDPR)",
+    "jurisdictions": ["EU", "FR_EU_MARKETING"],
+    "regulation": "EU General Data Protection Regulation (2016/679)",
+    "article": "Article 13",
+    "title": "Information to Be Provided When Data Are Collected from Data Subjects",
+    "summary": "At the exact moment personal data is collected (e.g., landing page waitlist, trial signup), controllers must disclose controller identity, processing purposes, legal basis, retention periods, international transfers, and data subject rights.",
+    "redFlags": [
+      "waitlist or checkout form with no privacy notice link",
+      "omitting international EU-to-US data transfer disclosures",
+      "no retention period or DPO/contact details"
+    ],
+    "founderChecklist": "Link an up-to-date Privacy Notice directly below every form submit button covering controller details, purposes, retention, and EU user rights.",
+    "officialSourceLabel": "Regulation (EU) 2016/679, Art. 13(1)-(2)"
+  },
+  {
+    "id": "GDPR-Art17",
+    "jurisdiction": "European Union (GDPR)",
+    "jurisdictions": ["EU", "FR_EU_MARKETING"],
+    "regulation": "EU General Data Protection Regulation (2016/679)",
+    "article": "Article 17",
+    "title": "Right to Erasure ('Right to Be Forgotten')",
+    "summary": "Data subjects can demand erasure of personal data without undue delay when data are no longer necessary or consent is withdrawn. Claiming data is 'permanently baked into AI weights' without an opt-out or deletion workflow creates acute Art. 17 exposure.",
+    "redFlags": [
+      "data retained indefinitely after account deletion",
+      "irreversible ingestion of user PII into foundation model training",
+      "no self-serve deletion or privacy request channel"
+    ],
+    "founderChecklist": "Verify that user deletion cascades across backups/analytics logs and never ingest identifiable user content into un-erasable model weights without explicit consent.",
+    "officialSourceLabel": "Regulation (EU) 2016/679, Art. 17(1)"
+  },
+  {
+    "id": "GDPR-Art21",
+    "jurisdiction": "European Union (GDPR)",
+    "jurisdictions": ["EU", "FR_EU_MARKETING"],
+    "regulation": "EU General Data Protection Regulation (2016/679)",
+    "article": "Article 21",
+    "title": "Right to Object (Absolute Right to Stop Direct Marketing)",
+    "summary": "Individuals have an absolute, unconditional right to object at any time to processing of personal data for direct marketing, including profiling. The right to object must be explicitly brought to the user's attention clearly and separately.",
+    "redFlags": [
+      "forcing users to log in or email support just to opt out of marketing",
+      "hiding opt-out toggles inside nested account settings",
+      "continuing cold outreach after opt-out"
+    ],
+    "founderChecklist": "Include an instant, friction-free unsubscribe mechanism in every marketing message and an explicit opt-out link where legitimate interest is claimed.",
+    "officialSourceLabel": "Regulation (EU) 2016/679, Art. 21(2)-(4)"
+  },
+  {
+    "id": "GDPR-Art22",
+    "jurisdiction": "European Union (GDPR)",
+    "jurisdictions": ["EU", "FR_EU_MARKETING"],
+    "regulation": "EU General Data Protection Regulation (2016/679)",
+    "article": "Article 22",
+    "title": "Automated Individual Decision-Making & Profiling",
+    "summary": "Users have the right not to be subject to solely automated decisions (such as credit scoring, hiring screening, or dynamic eligibility rejections) producing legal or similarly significant effects without human review and meaningful explanation.",
+    "redFlags": [
+      "100% automated AI rejection or pricing discrimination with zero human appeal",
+      "promising 'instant autonomous approval/rejection' for regulated decisions"
+    ],
+    "founderChecklist": "If your SaaS scores, filters, or prices individuals automatically, disclose the logic involved and offer a human-in-the-loop review option.",
+    "officialSourceLabel": "Regulation (EU) 2016/679, Art. 22(1)-(3)"
+  },
+  {
+    "id": "GDPR-Art25",
+    "jurisdiction": "European Union (GDPR)",
+    "jurisdictions": ["EU", "FR_EU_MARKETING"],
+    "regulation": "EU General Data Protection Regulation (2016/679)",
+    "article": "Article 25",
+    "title": "Data Protection by Design and by Default",
+    "summary": "Controllers must implement technical and organizational safeguards so that, by default, only personal data necessary for each specific purpose is processed. Default-on telemetry, default public profiles, or default AI training toggles violate Art. 25.",
+    "redFlags": [
+      "default-on AI training toggle on new workspaces",
+      "tracking pixels firing before cookie consent",
+      "collecting phone numbers or job titles as mandatory when unneeded"
+    ],
+    "founderChecklist": "Default all non-essential tracking, marketing, and AI-training switches to OFF at account creation and keep form fields minimal.",
+    "officialSourceLabel": "Regulation (EU) 2016/679, Art. 25(1)-(2)"
+  },
+  {
+    "id": "GDPR-Art83",
+    "jurisdiction": "European Union (GDPR)",
+    "jurisdictions": ["EU", "FR_EU_MARKETING"],
+    "regulation": "EU General Data Protection Regulation (2016/679)",
+    "article": "Article 83",
+    "title": "General Conditions for Imposing Administrative Fines (Up to 4% / €20M)",
+    "summary": "Establishes two-tier administrative fines up to €10M/2% of global turnover (e.g., Art. 25) and up to €20M/4% of global turnover for core violations of lawfulness, consent, and transparency (Arts. 5, 6, 7, 12, 13). Intentional dark patterns and failure to mitigate increase penalty severity.",
+    "redFlags": [
+      "intentional consent manipulation",
+      "ignoring prior user opt-outs or regulatory warnings"
+    ],
+    "founderChecklist": "Document compliance sign-offs and mitigating controls pre-launch to demonstrate good-faith accountability under Art. 5(2) and Art. 83(2).",
+    "officialSourceLabel": "Regulation (EU) 2016/679, Art. 83(4)-(5)"
+  },
+  {
+    "id": "EPRIVACY-Art5-3",
+    "jurisdiction": "European Union (ePrivacy)",
+    "jurisdictions": ["EU", "FR_EU_MARKETING"],
+    "regulation": "EU ePrivacy Directive (2002/58/EC, as amended 2009/136/EC)",
+    "article": "Article 5(3)",
+    "title": "Prior Consent for Non-Essential Cookies, Pixels & Device Storage",
+    "summary": "Storing or accessing non-essential information on a user's device (analytics, Meta Pixel, TikTok/LinkedIn tags, A/B testing cookies) requires prior, informed, freely given opt-in consent. 'Reject All' must be as prominent as 'Accept All' (CNIL/EDPB rule).",
+    "redFlags": [
+      "by continuing to browse you accept cookies",
+      "no Reject All button on cookie banner",
+      "loading Meta Pixel or Google Analytics before consent"
+    ],
+    "founderChecklist": "Block non-essential ad pixels and analytics scripts until explicit opt-in, and place 'Accept All' and 'Reject All' buttons at the same visual level.",
+    "officialSourceLabel": "Directive 2002/58/EC, Art. 5(3) & CNIL Guidelines"
+  },
+  {
+    "id": "EPRIVACY-Art13-1",
+    "jurisdiction": "European Union (ePrivacy)",
+    "jurisdictions": ["EU", "FR_EU_MARKETING"],
+    "regulation": "EU ePrivacy Directive (2002/58/EC)",
+    "article": "Article 13(1)",
+    "title": "Prior Opt-In Consent for Email, SMS & Automated Marketing",
+    "summary": "Direct marketing via email, SMS, or automated messages to individuals (B2C) requires prior opt-in consent. Pre-ticked marketing boxes or scraping emails for cold B2C campaigns violate ePrivacy rules across EU member states.",
+    "redFlags": [
+      "pre-checked 'Send me product updates and offers' box",
+      "sending promotional blasts to waitlist signups who only asked for beta access"
+    ],
+    "founderChecklist": "Separate transactional beta/access emails from promotional newsletters with an unchecked, standalone marketing opt-in box.",
+    "officialSourceLabel": "Directive 2002/58/EC, Art. 13(1)"
+  },
+  {
+    "id": "EPRIVACY-Art13-2",
+    "jurisdiction": "European Union (ePrivacy)",
+    "jurisdictions": ["EU", "FR_EU_MARKETING"],
+    "regulation": "EU ePrivacy Directive (2002/58/EC)",
+    "article": "Article 13(2)",
+    "title": "Soft Opt-In Exception & Mandatory Unsubscribe Notice",
+    "summary": "The narrow 'soft opt-in' permits emailing existing paying customers about similar own products ONLY if they were clearly offered an easy opt-out at the time of email collection and in every subsequent message. Free-tier leads or third-party partner promotions do not qualify.",
+    "redFlags": [
+      "claiming soft opt-in for free waitlist leads or partner promos",
+      "no visible opt-out notice at email capture"
+    ],
+    "founderChecklist": "Only use soft opt-in for actual paid customers of similar products, and present a clear opt-out checkbox at checkout.",
+    "officialSourceLabel": "Directive 2002/58/EC, Art. 13(2)"
+  },
+  {
+    "id": "DSA-Art14",
+    "jurisdiction": "European Union (DSA)",
+    "jurisdictions": ["EU", "FR_EU_MARKETING"],
+    "regulation": "EU Digital Services Act (Regulation (EU) 2022/2065)",
+    "article": "Article 14",
+    "title": "Clear, Plain-Language Terms & Conditions for Online Intermediaries",
+    "summary": "Platforms and SaaS services hosting user content must publish clear, intelligible, unambiguous terms and conditions detailing content moderation, algorithmic recommendation parameters, and termination restrictions.",
+    "redFlags": [
+      "opaque unilateral account termination terms",
+      "missing plain-language summary of content or moderation rules"
+    ],
+    "founderChecklist": "Publish accessible, plain-language Terms of Service covering acceptable use, moderation, and dispute rights if hosting user content.",
+    "officialSourceLabel": "Regulation (EU) 2022/2065 (DSA), Art. 14"
+  },
+  {
+    "id": "DSA-Art25",
+    "jurisdiction": "European Union (DSA)",
+    "jurisdictions": ["EU", "FR_EU_MARKETING"],
+    "regulation": "EU Digital Services Act (Regulation (EU) 2022/2065)",
+    "article": "Article 25",
+    "title": "Prohibition of Dark Patterns (Deceptive UI & Asymmetric Cancellation)",
+    "summary": "Online platforms must not design, organize, or operate interfaces in a way that deceives, manipulates, or materially distorts users' ability to make free and informed decisions—including nagging, confirmshaming, visual prominence skew, and making cancellation harder than subscription.",
+    "redFlags": [
+      "1-click signup vs email/phone call required to cancel",
+      "confirmshaming buttons like 'No thanks, I hate saving money'",
+      "hidden cancellation links or forced retention loops",
+      "fake countdown timers creating artificial urgency"
+    ],
+    "founderChecklist": "Ensure subscription cancellation takes the exact same or fewer clicks as signup, remove guilt-trip copy, and make Reject/Cancel visually balanced.",
+    "officialSourceLabel": "Regulation (EU) 2022/2065 (DSA), Art. 25(1)"
+  },
+  {
+    "id": "DSA-Art26",
+    "jurisdiction": "European Union (DSA)",
+    "jurisdictions": ["EU", "FR_EU_MARKETING"],
+    "regulation": "EU Digital Services Act (Regulation (EU) 2022/2065)",
+    "article": "Article 26",
+    "title": "Advertising Transparency on Online Platforms",
+    "summary": "Online platforms displaying advertisements must ensure users can identify in real time that the content is an ad, who paid for it, and the main parameters used to target the recipient—plus prohibit profiling-based ads using special category personal data.",
+    "redFlags": [
+      "disguised sponsored posts or native testimonials without clear 'Ad' label",
+      "undisclosed advertiser or targeting parameters on platform ads"
+    ],
+    "founderChecklist": "Label all paid placements clearly, disclose sponsor identity, and avoid sensitive-attribute ad targeting.",
+    "officialSourceLabel": "Regulation (EU) 2022/2065 (DSA), Art. 26(1)-(3)"
+  },
+  {
+    "id": "DSA-Art28",
+    "jurisdiction": "European Union (DSA)",
+    "jurisdictions": ["EU", "FR_EU_MARKETING"],
+    "regulation": "EU Digital Services Act (Regulation (EU) 2022/2065)",
+    "article": "Article 28",
+    "title": "Online Protection of Minors (No Profiling Ads to Minors)",
+    "summary": "Platforms accessible to minors must implement proportionate privacy, safety, and security protections and are strictly prohibited from presenting advertisements based on profiling when aware with reasonable certainty that the recipient is a minor.",
+    "redFlags": [
+      "targeted behavioral ads on youth-oriented apps",
+      "gamified scarcity loops aimed at teenagers without age safeguards"
+    ],
+    "founderChecklist": "If minors can use your product, disable behavioral ad profiling and manipulative streak/scarcity mechanics.",
+    "officialSourceLabel": "Regulation (EU) 2022/2065 (DSA), Art. 28(1)-(2)"
+  },
+  {
+    "id": "AIACT-Art50-1",
+    "jurisdiction": "European Union (AI Act)",
+    "jurisdictions": ["EU", "FR_EU_MARKETING"],
+    "regulation": "EU Artificial Intelligence Act (Regulation (EU) 2024/1689)",
+    "article": "Article 50(1)",
+    "title": "Transparency for Interactive AI Systems (Disclose AI Chatbots & Agents)",
+    "summary": "Providers of AI systems intended to interact directly with natural persons (e.g., support chatbots, AI sales agents) must design them so users are informed they are interacting with an AI system unless obvious to a reasonably well-informed person.",
+    "redFlags": [
+      "human-like persona chatbot pretending to be a real support rep or advisor",
+      "omitting AI disclosure on automated sales/onboarding chat widgets"
+    ],
+    "founderChecklist": "Label every customer-facing AI chatbot or voice agent clearly at the start of the conversation as an AI system.",
+    "officialSourceLabel": "Regulation (EU) 2024/1689 (EU AI Act), Art. 50(1)"
+  },
+  {
+    "id": "AIACT-Art50-2",
+    "jurisdiction": "European Union (AI Act)",
+    "jurisdictions": ["EU", "FR_EU_MARKETING"],
+    "regulation": "EU Artificial Intelligence Act (Regulation (EU) 2024/1689)",
+    "article": "Article 50(2)",
+    "title": "Machine-Readable Marking of Synthetic Audio, Image & Video Content",
+    "summary": "Providers of generative AI systems generating synthetic audio, image, video, or text content must ensure outputs are marked in a machine-readable format and detectable as artificially generated or manipulated.",
+    "redFlags": [
+      "deploying AI-generated product photos or founder avatars in ads without synthetic provenance",
+      "stripping metadata from AI-generated marketing media"
+    ],
+    "founderChecklist": "Embed C2PA/machine-readable provenance metadata on synthetic assets and disclose AI-generated imagery where realistic.",
+    "officialSourceLabel": "Regulation (EU) 2024/1689 (EU AI Act), Art. 50(2)"
+  },
+  {
+    "id": "AIACT-Art50-4",
+    "jurisdiction": "European Union (AI Act)",
+    "jurisdictions": ["EU", "FR_EU_MARKETING"],
+    "regulation": "EU Artificial Intelligence Act (Regulation (EU) 2024/1689)",
+    "article": "Article 50(4)",
+    "title": "Deepfake & AI-Generated Public Interest Text Disclosure",
+    "summary": "Deployers of AI systems that generate or manipulate image, audio, or video content constituting a deepfake—or AI text published to inform the public—must clearly disclose that the content has been artificially generated or manipulated.",
+    "redFlags": [
+      "synthetic AI testimonial avatars presented as real customers",
+      "AI-generated UGC ad videos without 'AI-generated' disclosure"
+    ],
+    "founderChecklist": "Never pass off synthetic AI avatars or fabricated reviews as real customer testimonials; label any synthetic spokesperson clearly.",
+    "officialSourceLabel": "Regulation (EU) 2024/1689 (EU AI Act), Art. 50(4)"
+  },
+  {
+    "id": "UCPD-Art6",
+    "jurisdiction": "European Union (UCPD)",
+    "jurisdictions": ["EU", "FR_EU_MARKETING"],
+    "regulation": "EU Unfair Commercial Practices Directive (2005/29/EC)",
+    "article": "Article 6",
+    "title": "Misleading Actions (Unsubstantiated Performance & #1 Claims)",
+    "summary": "A commercial practice is misleading if it contains false information or deceives the average consumer regarding main product characteristics, expected results, or accolades—such as 'Guaranteed 10x ROI' or 'Rated #1 by 50,000 teams' without objective, verifiable proof.",
+    "redFlags": [
+      "Guaranteed 10x ROI in 14 days",
+      "Rated #1 by 50,000+ teams without methodology or date",
+      "exaggerated medical, financial, or revenue outcome promises"
+    ],
+    "founderChecklist": "Replace absolute guarantees and unverified #1 claims with documented case studies, typical ranges, and cited survey methodology.",
+    "officialSourceLabel": "Directive 2005/29/EC (UCPD), Art. 6(1)"
+  },
+  {
+    "id": "UCPD-Art7",
+    "jurisdiction": "European Union (UCPD)",
+    "jurisdictions": ["EU", "FR_EU_MARKETING"],
+    "regulation": "EU Unfair Commercial Practices Directive (2005/29/EC)",
+    "article": "Article 7",
+    "title": "Misleading Omissions (Hidden Auto-Renewals, Drip Pricing & Fine Print)",
+    "summary": "Omitting or hiding material information consumers need for an informed transactional decision—such as billing a full annual lump sum after a '€0 due now' trial, hidden mandatory fees, or auto-renewal terms in tiny asterisks—is an unlawful misleading omission.",
+    "redFlags": [
+      "€0 due now* with hidden annual billing in fine print",
+      "drip pricing revealing mandatory fees only at final checkout",
+      "hiding commercial intent of paid influencer posts"
+    ],
+    "founderChecklist": "Display total recurring price, billing frequency, trial end date, and renewal mechanics right beside the primary CTA.",
+    "officialSourceLabel": "Directive 2005/29/EC (UCPD), Art. 7(1)-(4)"
+  },
+  {
+    "id": "UCPD-Annex1-7",
+    "jurisdiction": "European Union (UCPD Blacklist)",
+    "jurisdictions": ["EU", "FR_EU_MARKETING"],
+    "regulation": "EU Unfair Commercial Practices Directive (2005/29/EC)",
+    "article": "Annex I, Point 7",
+    "title": "Per Se Unfair: Fake Scarcity & Artificial Countdown Timers",
+    "summary": "Falsely stating that a product will only be available for a very limited time, or showing a resetting countdown timer / fake 'Only 2 left' inventory alert to deprive consumers of sufficient time to make an informed choice, is blacklisted per se across the EU.",
+    "redFlags": [
+      "Only 2 left — offer ends in 04:59",
+      "resetting evergreen countdown timer on landing page",
+      "fabricated stock scarcity counters"
+    ],
+    "founderChecklist": "Only show stock counts or deadlines tied to real inventory APIs or fixed, non-resetting campaign end dates.",
+    "officialSourceLabel": "Directive 2005/29/EC, Annex I, No. 7"
+  },
+  {
+    "id": "UCPD-Annex1-23b",
+    "jurisdiction": "European Union (Omnibus Directive)",
+    "jurisdictions": ["EU", "FR_EU_MARKETING"],
+    "regulation": "EU UCPD as amended by Omnibus Directive (EU) 2019/2161",
+    "article": "Annex I, Points 23b-23c",
+    "title": "Fake Reviews, Paid Testimonials & Review Authenticity Disclosure",
+    "summary": "Claiming reviews are from real consumers without verifying they actually used the product, or commissioning/manipulating positive reviews and hiding negative ones, is blacklisted across the EU. Businesses must also disclose how review authenticity is verified.",
+    "redFlags": [
+      "unverified Trustpilot/G2-style badges with fabricated numbers",
+      "publishing gifted/paid creator quotes as organic customer reviews",
+      "cherry-picking or suppressing negative reviews"
+    ],
+    "founderChecklist": "Verify reviewer purchase/usage status, state clearly how reviews are collected, and never alter or fabricate ratings.",
+    "officialSourceLabel": "Directive (EU) 2019/2161 (Omnibus), Art. 3"
+  },
+  {
+    "id": "EU-EMP-GreenClaims",
+    "jurisdiction": "European Union (Green Claims)",
+    "jurisdictions": ["EU", "FR_EU_MARKETING"],
+    "regulation": "EU Empowering Consumers for the Green Transition Directive (EU) 2024/825",
+    "article": "Articles 1 & Annex I Amendments",
+    "title": "Ban on Generic Greenwashing & Unverified 'Climate Neutral' Claims",
+    "summary": "Bans generic environmental claims ('100% Eco-Friendly', 'Green', 'Climate Neutral', 'Zero Impact') unless backed by recognized excellence or full lifecycle substantiation, and strictly prohibits 'climate neutral' claims based solely on carbon offsetting.",
+    "redFlags": [
+      "100% Eco-Friendly",
+      "Climate Neutral without lifecycle proof",
+      "100% Sustainable / Green certified without official scheme"
+    ],
+    "founderChecklist": "Replace broad eco buzzwords with narrow, verifiable physical facts (e.g., '85% post-consumer recycled glass bottle, recyclable in EU municipal bins') and keep substantiation ready.",
+    "officialSourceLabel": "Directive (EU) 2024/825 (EmpCo) & UCPD"
+  },
+  {
+    "id": "FR-LoiInfluenceurs-2023",
+    "jurisdiction": "France (DGCCRF / Influencer Law)",
+    "jurisdictions": ["FR_EU_MARKETING", "EU"],
+    "regulation": "French Law No. 2023-451 of 9 June 2023 & Consumer Code Art. L.121-1",
+    "article": "Articles 4 & 5",
+    "title": "Mandatory 'Publicité' / 'Collaboration Commerciale' Disclosure for Creators",
+    "summary": "Any commercial influencer promotion—whether paid cash, free gifted product, or affiliate commission—targeting French consumers must explicitly display 'Publicité' or 'Collaboration commerciale' clearly, legibly, and continuously throughout the post or ad.",
+    "redFlags": [
+      "quoted influencer testimonial with no #Publicité or #Ad tag",
+      "gifted skincare or SaaS seats promoted as organic review",
+      "hidden 'partenariat' buried after 'See more'"
+    ],
+    "founderChecklist": "Contractually require creators to label posts 'Publicité' or 'Collaboration commerciale' upfront and add 'Sponsored / Paid Partnership' whenever reusing creator quotes in ads or landing pages.",
+    "officialSourceLabel": "Loi n° 2023-451 (France), Art. 5 & DGCCRF"
+  },
+  {
+    "id": "UK-CMA-OCA",
+    "jurisdiction": "United Kingdom (CMA)",
+    "jurisdictions": ["UK"],
+    "regulation": "UK Competition & Markets Authority — Online Choice Architecture & Consumer Protection",
+    "article": "Harmful Online Choice Architecture Principles",
+    "summary": "The UK CMA targets harmful online choice architecture including pressure selling (false scarcity/countdowns), subscription traps, drip pricing, pre-selected add-ons, and 'sludge' that makes cancellation disproportionately difficult compared to signup.",
+    "redFlags": [
+      "countdown timer creating false urgency",
+      "asymmetric friction to cancel (email/call only)",
+      "pre-selected upsells or hidden auto-renewal charges"
+    ],
+    "founderChecklist": "Audit UK checkout and trial flows against CMA Online Choice Architecture harms: eliminate artificial countdowns and ensure straightforward online cancellation.",
+    "officialSourceLabel": "UK CMA Online Choice Architecture Report (CMA155)"
+  },
+  {
+    "id": "UK-ASA-CAP3",
+    "jurisdiction": "United Kingdom (ASA / CAP Code)",
+    "jurisdictions": ["UK"],
+    "regulation": "UK CAP Code (Non-broadcast Advertising and Direct & Promotional Marketing)",
+    "article": "Section 3 (Rules 3.1, 3.7, 3.33)",
+    "title": "Misleading Advertising, Substantiation & Comparative '#1' Claims",
+    "summary": "Ads must not materially mislead by inaccuracy, ambiguity, or omission. Objective claims ('#1 platform', '10x ROI', '50,000 teams') require documentary substantiation held BEFORE publication, and comparative superiority claims must clearly state the basis of comparison.",
+    "redFlags": [
+      "Rated #1 without objective independent benchmark",
+      "Guaranteed ROI claims without verifiable customer evidence",
+      "omitting material trial/auto-renewal terms in ad copy"
+    ],
+    "founderChecklist": "Compile documentary proof before publishing any quantitative or #1 claim in UK ads and display material subscription conditions prominently.",
+    "officialSourceLabel": "UK CAP Code Section 3 (Misleading Advertising)"
+  },
+  {
+    "id": "UK-ASA-CAP11",
+    "jurisdiction": "United Kingdom (ASA / CAP Code)",
+    "jurisdictions": ["UK"],
+    "regulation": "UK CAP Code — Environmental Claims & CMA Green Claims Code",
+    "article": "Section 11 (Rules 11.1 - 11.7)",
+    "title": "Environmental Claims Must Be Qualified & Cradle-to-Grave Substantiated",
+    "summary": "Absolute environmental claims ('100% Eco-Friendly', 'Carbon Neutral', 'Zero Emissions') require robust lifecycle evidence from raw material to disposal unless clearly qualified to a specific attribute. Omitting significant lifecycle impacts renders green ads misleading.",
+    "redFlags": [
+      "100% Eco-Friendly without qualification",
+      "Climate Neutral without full lifecycle + verified offset proof"
+    ],
+    "founderChecklist": "Qualify every UK sustainability claim to the exact component or stage (e.g., 'packaging made from 100% recycled paper') backed by supplier certifications.",
+    "officialSourceLabel": "UK CAP Code Section 11 & CMA Green Claims Code"
+  },
+  {
+    "id": "UK-DMCC-2024",
+    "jurisdiction": "United Kingdom (DMCC Act 2024)",
+    "jurisdictions": ["UK"],
+    "regulation": "UK Digital Markets, Competition and Consumers Act 2024",
+    "article": "Part 4, Chapters 1-2 (Subscription Contracts & Fake Reviews)",
+    "title": "Subscription Trap Rules, Reminder Notices, Easy Exit & Fake Review Ban",
+    "summary": "Requires clear pre-contract subscription terms, reminder notices before free trials convert or auto-renew, a straightforward mechanism to exit in one single communication without friction, and bans submitting/commissioning fake or concealed incentivized reviews—backed by CMA fines up to 10% of global turnover.",
+    "redFlags": [
+      "silent trial-to-annual auto-renewal without clear upfront notice",
+      "requiring a 15-minute retention call or email to cancel",
+      "unverified review badges or undisclosed paid testimonials"
+    ],
+    "founderChecklist": "Show renewal price and frequency upfront, send trial-conversion reminders, and provide a self-serve single-click cancel button for UK subscribers.",
+    "officialSourceLabel": "UK DMCC Act 2024, Part 4 (CMA Enforcement)"
+  },
+  {
+    "id": "FTC-Sec5",
+    "jurisdiction": "United States (FTC)",
+    "jurisdictions": ["US"],
+    "regulation": "Federal Trade Commission Act (15 U.S.C. § 45)",
+    "article": "Section 5",
+    "title": "Prohibition on Unfair or Deceptive Acts or Practices (UDAP)",
+    "summary": "Deceptive representations, omissions, or dark patterns likely to mislead a reasonable consumer regarding pricing, product results, data privacy, or cancellation terms violate FTC Section 5. Footnotes and buried terms cannot cure a misleading headline claim.",
+    "redFlags": [
+      "Guaranteed 10x ROI headline contradicted by disclaimer",
+      "silent change or omission of AI training use of private data",
+      "artificial urgency timers or deceptive checkout defaults"
+    ],
+    "founderChecklist": "Ensure headline promises match typical real-world outcomes and that privacy/billing disclosures match what a reasonable user expects from the main UI.",
+    "officialSourceLabel": "15 U.S.C. § 45 (FTC Act Section 5)"
+  },
+  {
+    "id": "FTC-16CFR255",
+    "jurisdiction": "United States (FTC)",
+    "jurisdictions": ["US"],
+    "regulation": "FTC Guides Concerning the Use of Endorsements and Testimonials in Advertising",
+    "article": "16 CFR Part 255",
+    "title": "Material Connection Disclosure & Typical Results for Testimonials",
+    "summary": "Any material connection between an endorser/influencer and a brand (payment, free product, affiliate link, equity) must be clearly and conspicuously disclosed (#ad, 'Paid partnership'). Extraordinary customer outcome quotes also require clear disclosure of generally expected results.",
+    "redFlags": [
+      "undisclosed paid creator quote or gifted product review",
+      "cherry-picked '10x revenue' testimonial without 'results not typical' proof"
+    ],
+    "founderChecklist": "Require unmistakable '#Ad' or 'Sponsored' labels next to every creator endorsement and document substantiation for any numeric performance testimonial.",
+    "officialSourceLabel": "16 CFR Part 255 (Revised 2023)"
+  },
+  {
+    "id": "FTC-NegOption",
+    "jurisdiction": "United States (FTC / ROSCA)",
+    "jurisdictions": ["US"],
+    "regulation": "Restore Online Shoppers' Confidence Act (ROSCA) & FTC Negative Option Rule",
+    "article": "15 U.S.C. § 8403 & 16 CFR Part 425",
+    "title": "Clear Auto-Renewal Terms, Express Consent & Simple Cancellation",
+    "summary": "Subscription and free-trial offers must clearly disclose all material terms (amount, frequency, deadline to cancel) BEFORE collecting payment info, obtain express informed consent to the recurring charge, and provide a simple cancellation mechanism at least as easy as signup.",
+    "redFlags": [
+      "€0/$0 free trial converting automatically to full annual charge in fine print",
+      "requiring phone call or support ticket to cancel an online trial"
+    ],
+    "founderChecklist": "Disclose exact post-trial billing amount/date right above the payment button, obtain unbundled consent, and offer online self-serve cancellation.",
+    "officialSourceLabel": "ROSCA (15 U.S.C. § 8403) & FTC Negative Option Guidance"
+  },
+  {
+    "id": "FTC-GreenGuides",
+    "jurisdiction": "United States (FTC)",
+    "jurisdictions": ["US"],
+    "regulation": "FTC Guides for the Use of Environmental Marketing Claims",
+    "article": "16 CFR Part 260",
+    "title": "Substantiation & Qualification of 'Eco-Friendly' & Carbon Claims",
+    "summary": "Unqualified general environmental benefit claims ('Eco-Friendly', 'Green', 'Sustainable') imply far-reaching benefits that are nearly impossible to substantiate. Marketers must qualify green claims to specific, scientifically verified product attributes.",
+    "redFlags": [
+      "unqualified '100% Eco-Friendly'",
+      "broad 'Climate Neutral' claims without competent and reliable scientific evidence"
+    ],
+    "founderChecklist": "Avoid sweeping 'eco-friendly' absolutes; specify the exact measurable environmental attribute and retain third-party lab or LCA data.",
+    "officialSourceLabel": "16 CFR Part 260 (FTC Green Guides)"
+  },
+  {
+    "id": "FTC-AIClaims",
+    "jurisdiction": "United States (FTC)",
+    "jurisdictions": ["US"],
+    "regulation": "FTC Business Guidance — Keep Your AI Claims in Check & Operation AI Comply",
+    "article": "Section 5 AI Enforcement Guidance",
+    "title": "Substantiation of AI Efficacy & Transparent AI Training Data Clauses",
+    "summary": "Founders must not exaggerate what an AI product can do ('guaranteed 10x ROI', '100% autonomous legal/financial accuracy') without competent, reliable evidence, and must not quietly alter or bury terms allowing AI training on private user data.",
+    "redFlags": [
+      "overpromising guaranteed ROI or autonomous human-replacement outcomes from AI",
+      "quietly training AI models on confidential user workspaces without prominent disclosure"
+    ],
+    "founderChecklist": "Benchmark AI performance claims rigorously, remove exaggerated ROI guarantees, and make model-training opt-ins explicit.",
+    "officialSourceLabel": "FTC Operation AI Comply & AI Claims Guidance (2023-2024)"
+  }
+]
