@@ -93,7 +93,7 @@ const DETERMINISTIC_RULES: RuleDefinition[] = [
     category: "UNDISCLOSED_ENDORSEMENT",
     severity: "CRITICAL",
     pattern:
-      /(paid\s+ambassador|gifted\s+pr|label\s+omitted|sponsored\s+creator|@[a-z0-9_]{3,})/i,
+      /(paid\s+ambassador|gifted\s+pr|label\s+omitted|sponsored\s+creator|(?:^|\s)@[a-z0-9_]{3,})/i,
     reason:
       "Commercial influencer quotes or gifted creator testimonials lacking a prominent '#Ad' / 'Publicité' / 'Paid Partnership' label violate French Loi 2023-451, DSA Art. 26, and FTC 16 CFR Part 255.",
     suggestedArticleIds: [
@@ -144,7 +144,7 @@ const DETERMINISTIC_RULES: RuleDefinition[] = [
     category: "UNSUBSTANTIATED_CLAIM",
     severity: "HIGH",
     pattern:
-      /(rated\s*#1\s+by\s+[\d,]+\+?\s+teams|#1\s+(analytics|ai|saas|platform)\s+(worldwide|globally)|best-in-class\s+guaranteed)/i,
+      /(rated\s*#1\b[^.\n]{0,45}\bby\s+[\d,]+\+?\s+teams|#1\s+(?:analytics|ai|saas|platform)\b[^.\n]{0,40}\b(?:worldwide|globally)|best-in-class\s+guaranteed)/i,
     reason:
       "Claiming '#1 by 50,000+ teams' without a verifiable third-party benchmark, survey date, and review verification disclosure risks UCPD Art. 6 / Omnibus and UK CAP Section 3 action.",
     suggestedArticleIds: ["UCPD-Art6", "UCPD-Annex1-23b", "UK-ASA-CAP3", "FTC-Sec5"],
