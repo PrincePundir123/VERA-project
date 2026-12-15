@@ -322,6 +322,7 @@ export interface ReadinessScoreSummary {
   initialScore: number;
   statusLabel: "BLOCKED" | "AT_RISK" | "READY";
   exposureSummary: string;
+  statutoryExposure: string;
   resolvedCount: number;
   totalCount: number;
 }

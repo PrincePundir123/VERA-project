@@ -71,6 +71,7 @@ describe("domain-smart retrieval, HIPAA/SEC rules, readiness score & workbench c
     const initial = computeReadinessScore(findings, {});
     expect(initial.score).toBe(56);
     expect(initial.statusLabel).toBe("AT_RISK");
+    expect(initial.statutoryExposure).toContain("GDPR");
 
     const resolvedDecisions: Record<string, FindingDecision> = {
       f1: {
@@ -95,6 +96,28 @@ describe("domain-smart retrieval, HIPAA/SEC rules, readiness score & workbench c
     const finalReadiness = computeReadinessScore(findings, resolvedDecisions);
     expect(finalReadiness.score).toBe(100);
     expect(finalReadiness.statusLabel).toBe("READY");
+    expect(finalReadiness.statutoryExposure).toBe("No active statutory exposure");
+
+    const indiaReadiness = computeReadinessScore(
+      [
+        {
+          id: "in-1",
+          title: "Basket Sneaking",
+          severity: "CRITICAL",
+          verbatimQuote: "₹199 fee auto-added to cart",
+          regulatorAttackScenario: "CCPA Dark Patterns",
+          primaryArticleId: "IN-CCPA-DarkPatterns-2023",
+          relatedArticleIds: [],
+          precedentCaseId: "CASE-CCPA-DARKPATTERNS-2024",
+          counterEvidenceQuestion: "Opt-in?",
+          suggestedRewrite: "Explicit checkbox",
+          jurisdictions: ["IN"],
+        },
+      ],
+      {},
+    );
+    expect(indiaReadiness.statutoryExposure).toContain("CCPA");
+    expect(indiaReadiness.statutoryExposure).toContain("DPDP");
   });
 
   it("chains multiple signed LaunchGate receipts and detects simulated chain tampering", async () => {

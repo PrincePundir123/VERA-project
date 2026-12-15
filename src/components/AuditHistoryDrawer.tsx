@@ -6,6 +6,7 @@ import {
   Check,
   CheckCircle2,
   Copy,
+  Download,
   Link2,
   Loader2,
   RotateCcw,
@@ -82,6 +83,36 @@ export function AuditHistoryDrawer({
         description: "Copy permission blocked by browser context.",
       });
     }
+  };
+
+  const handleDownloadLockfile = (entry: WorkbenchChainEntry) => {
+    const json = JSON.stringify(
+      {
+        schema: "launchgate.ci-lock.v1",
+        sequence: entry.sequence,
+        auditId: entry.auditId,
+        sha256: entry.receiptHash,
+        entryHash: entry.entryHash,
+        previousHash: entry.previousHash,
+        clearanceLevel: entry.clearanceLevel,
+        targetMarkets: entry.targetMarkets,
+        lockedAt: entry.lockedAt,
+      },
+      null,
+      2,
+    );
+    const blob = new Blob([json], { type: "application/json;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `launchgate-${entry.auditId}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    onNotify?.({
+      tone: "verified",
+      title: "Block Lockfile Downloaded",
+      description: `Saved launchgate-${entry.auditId}.json.`,
+    });
   };
 
   return (
@@ -248,6 +279,29 @@ export function AuditHistoryDrawer({
                         >
                           {entry.clearanceLevel}
                         </span>
+                      </div>
+
+                      <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex flex-wrap items-center gap-1">
+                          {entry.targetMarkets.map((m) => (
+                            <span
+                              key={m}
+                              className="rounded border border-white/[0.08] bg-[#18181B] px-1.5 py-0.5 font-mono text-[9.5px] text-[#38BDF8]"
+                            >
+                              {m}
+                            </span>
+                          ))}
+                        </div>
+                        {!isBroken && (
+                          <button
+                            type="button"
+                            onClick={() => handleDownloadLockfile(entry)}
+                            className="flex items-center gap-1 font-mono text-[10px] text-[#A1A1AA] hover:text-[#F4F4F5]"
+                          >
+                            <Download className="h-3 w-3" strokeWidth={1.75} />
+                            <span>Lockfile</span>
+                          </button>
+                        )}
                       </div>
 
                       <p className="mt-1.5 truncate font-mono text-[11px] text-[#A1A1AA]">

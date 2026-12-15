@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { motion } from "framer-motion";
 import {
   ArrowRight,
   BookOpen,
@@ -21,14 +22,24 @@ import type {
   FounderPreset,
   ReadinessScoreSummary,
   RedTeamFinding,
+  RegulatorPersona,
   Severity,
 } from "@/types/launchgate";
+
+const PERSONA_BADGE_LABELS: Record<RegulatorPersona, string> = {
+  MULTI_REGULATOR: "All Regulators",
+  CNIL_EU: "CNIL France",
+  DGCCRF_FR: "DGCCRF FR",
+  FTC_US: "US FTC",
+  CCPA_DPDP_IN: "India CCPA/DPDP",
+};
 
 interface FindingsFeedProps {
   findings: RedTeamFinding[];
   clearedClaims: ClearedClaim[];
   decisions: Record<string, FindingDecision>;
   readiness: ReadinessScoreSummary;
+  regulatorPersona?: RegulatorPersona;
   selectedFindingId: string | null;
   onSelectFinding: (findingId: string) => void;
   onOpenCitation: (articleId: string, precedent?: EnforcementCase | null) => void;
@@ -63,6 +74,7 @@ export function FindingsFeed({
   clearedClaims,
   decisions,
   readiness,
+  regulatorPersona = "MULTI_REGULATOR",
   selectedFindingId,
   onSelectFinding,
   onOpenCitation,
@@ -148,48 +160,80 @@ export function FindingsFeed({
 
   return (
     <section className="space-y-2.5">
-      <div className="lg-surface flex flex-wrap items-center justify-between gap-2 rounded-lg px-3.5 py-2.5">
-        <div className="flex items-center gap-2">
-          <h1 className="text-xs font-semibold text-[#F4F4F5]">Findings</h1>
-          <span className="rounded border border-white/[0.08] bg-[#18181B] px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-[#A1A1AA]">
-            {filtered.length}
-          </span>
-          <span
-            className={`rounded border px-1.5 py-0.5 font-mono text-[10px] font-medium tabular-nums ${
-              readiness.statusLabel === "READY"
-                ? "border-[#10B981]/35 bg-[#10B981]/10 text-[#10B981]"
-                : readiness.statusLabel === "BLOCKED"
-                  ? "border-[#F43F5E]/35 bg-[#F43F5E]/10 text-[#F43F5E]"
-                  : "border-[#F59E0B]/35 bg-[#F59E0B]/10 text-[#F59E0B]"
-            }`}
-          >
-            Readiness {readiness.score}/100
-          </span>
-          <button
-            type="button"
-            onClick={onOpenDiff}
-            className="flex items-center gap-1 rounded border border-white/[0.08] bg-[#18181B] px-2 py-0.5 text-[10px] font-medium text-[#F4F4F5] transition-colors hover:bg-[#1E1E22]"
-          >
-            <GitCompareArrows className="h-3 w-3 text-[#10B981]" strokeWidth={1.75} />
-            <span>Redline Diff</span>
-          </button>
-        </div>
-
-        <div className="flex items-center gap-1 rounded-md border border-white/[0.08] bg-[#09090B] p-0.5">
-          {(["ALL", "CRITICAL", "HIGH", "MEDIUM"] as const).map((level) => (
-            <button
-              key={level}
-              type="button"
-              onClick={() => setSeverityFilter(level)}
-              className={`rounded px-2 py-0.5 font-mono text-[10px] transition-colors ${
-                severityFilter === level
-                  ? "bg-[#18181B] text-[#F4F4F5]"
-                  : "text-[#71717A] hover:text-[#A1A1AA]"
+      <div className="lg-surface space-y-2 rounded-lg px-3.5 py-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <h1 className="text-xs font-semibold text-[#F4F4F5]">Findings</h1>
+            <span className="rounded border border-white/[0.08] bg-[#18181B] px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-[#A1A1AA]">
+              {filtered.length}
+            </span>
+            <span
+              className={`rounded border px-1.5 py-0.5 font-mono text-[10px] font-medium tabular-nums ${
+                readiness.statusLabel === "READY"
+                  ? "border-[#10B981]/35 bg-[#10B981]/10 text-[#10B981]"
+                  : readiness.statusLabel === "BLOCKED"
+                    ? "border-[#F43F5E]/35 bg-[#F43F5E]/10 text-[#F43F5E]"
+                    : "border-[#F59E0B]/35 bg-[#F59E0B]/10 text-[#F59E0B]"
               }`}
             >
-              {level}
+              Readiness{" "}
+              {readiness.initialScore !== readiness.score
+                ? `${readiness.initialScore} → ${readiness.score}`
+                : readiness.score}
+              /100
+            </span>
+            <span className="rounded border border-[#38BDF8]/30 bg-[#38BDF8]/10 px-1.5 py-0.5 font-mono text-[10px] text-[#38BDF8]">
+              Lens: {PERSONA_BADGE_LABELS[regulatorPersona]}
+            </span>
+            <button
+              type="button"
+              onClick={onOpenDiff}
+              className="flex items-center gap-1 rounded border border-white/[0.08] bg-[#18181B] px-2 py-0.5 text-[10px] font-medium text-[#F4F4F5] transition-colors hover:bg-[#1E1E22]"
+            >
+              <GitCompareArrows className="h-3 w-3 text-[#10B981]" strokeWidth={1.75} />
+              <span>Redline Diff</span>
             </button>
-          ))}
+          </div>
+
+          <div className="flex items-center gap-1 rounded-md border border-white/[0.08] bg-[#09090B] p-0.5">
+            {(["ALL", "CRITICAL", "HIGH", "MEDIUM"] as const).map((level) => (
+              <button
+                key={level}
+                type="button"
+                onClick={() => setSeverityFilter(level)}
+                className={`rounded px-2 py-0.5 font-mono text-[10px] transition-colors ${
+                  severityFilter === level
+                    ? "bg-[#18181B] text-[#F4F4F5]"
+                    : "text-[#71717A] hover:text-[#A1A1AA]"
+                }`}
+              >
+                {level}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] pt-2">
+          <div className="h-1.5 min-w-[120px] flex-1 overflow-hidden rounded-full bg-[#18181B]">
+            <motion.div
+              className={`h-full ${
+                readiness.statusLabel === "READY"
+                  ? "bg-[#10B981]"
+                  : readiness.statusLabel === "BLOCKED"
+                    ? "bg-[#F43F5E]"
+                    : "bg-[#F59E0B]"
+              }`}
+              initial={false}
+              animate={{ width: `${readiness.score}%` }}
+              transition={{ duration: 0.28, ease: "easeOut" }}
+            />
+          </div>
+          <span
+            className="max-w-full truncate font-mono text-[10px] tabular-nums text-[#A1A1AA]"
+            title={readiness.statutoryExposure}
+          >
+            {readiness.statutoryExposure}
+          </span>
         </div>
       </div>
 

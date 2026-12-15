@@ -374,6 +374,7 @@ export default function HomePage() {
               clearedClaims={auditResult?.clearedClaims ?? []}
               decisions={decisions}
               readiness={readiness}
+              regulatorPersona={regulatorPersona}
               selectedFindingId={selectedFinding?.id ?? null}
               onSelectFinding={setSelectedFindingId}
               onOpenCitation={(articleId, precedent = null) =>

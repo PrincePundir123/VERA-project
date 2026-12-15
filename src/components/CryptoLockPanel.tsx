@@ -14,7 +14,11 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { compileLaunchReport } from "@/lib/agents/report-compiler";
-import { createDecisionLock, verifyDecisionLock } from "@/lib/crypto-lock";
+import {
+  createDecisionLock,
+  sha256Hex,
+  verifyDecisionLock,
+} from "@/lib/crypto-lock";
 import type {
   AuditResponse,
   DecisionLockPayload,
@@ -57,8 +61,11 @@ export function CryptoLockPanel({
   const [verification, setVerification] =
     useState<TamperVerificationResult | null>(null);
   const [copiedHash, setCopiedHash] = useState(false);
+  const [copiedCiJson, setCopiedCiJson] = useState(false);
   const [copiedCi, setCopiedCi] = useState(false);
   const [showCiLockfile, setShowCiLockfile] = useState(false);
+  const [ciTab, setCiTab] = useState<"json" | "yaml">("json");
+  const [approvedCopySha256, setApprovedCopySha256] = useState("");
   const [isLocking, setIsLocking] = useState(false);
 
   const handleSignAndLock = async () => {
@@ -113,6 +120,7 @@ export function CryptoLockPanel({
       };
 
       const lockReceipt = await createDecisionLock(payload);
+      const copyDigest = await sha256Hex(preliminary.approvedCopy);
       const finalReport = compileLaunchReport({
         auditId: auditResult.auditId,
         originalCopy: auditResult.auditedCopy,
@@ -126,6 +134,7 @@ export function CryptoLockPanel({
       });
 
       setReceipt(lockReceipt);
+      setApprovedCopySha256(copyDigest);
       setReport(finalReport);
       setTamperCopy(preliminary.approvedCopy);
       setVerification({
@@ -240,6 +249,7 @@ export function CryptoLockPanel({
           schema: "launchgate.ci-lock.v1",
           auditId: receipt.payload.auditId,
           sha256: receipt.sha256,
+          approvedCopySha256,
           clearanceLevel: report?.clearanceLevel ?? "CLEARED",
           targetMarkets: receipt.payload.targetMarkets,
           lockedAt: receipt.payload.lockedAt,
@@ -248,6 +258,49 @@ export function CryptoLockPanel({
         2,
       )
     : "";
+
+  const ciWorkflowYaml = receipt
+    ? `name: LaunchGate Compliance Lock
+on: [pull_request]
+jobs:
+  verify-launch-lock:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify .launchgate.json & Approved Copy SHA-256
+        run: |
+          node -e "
+            const fs = require('fs');
+            const crypto = require('crypto');
+            const lock = JSON.parse(fs.readFileSync('.launchgate.json', 'utf8'));
+            const copy = fs.readFileSync('launch-copy.txt', 'utf8');
+            const digest = crypto.createHash('sha256').update(copy).digest('hex');
+            if (lock.sha256 !== '${receipt.sha256}' || digest !== lock.approvedCopySha256) {
+              console.error('LaunchGate seal mismatch: copy edited after sign-off.');
+              process.exit(1);
+            }
+          "`
+    : "";
+
+  const handleCopyCiJson = async () => {
+    if (!receipt || isTampered) return;
+    try {
+      await navigator.clipboard.writeText(ciLockfileJson);
+      setCopiedCiJson(true);
+      onNotify?.({
+        tone: "info",
+        title: "Lockfile JSON Copied",
+        description: "Save as .launchgate.json in your repository root.",
+      });
+      setTimeout(() => setCopiedCiJson(false), 1600);
+    } catch {
+      onNotify?.({
+        tone: "warning",
+        title: "Clipboard Unavailable",
+        description: "Copy permission blocked by browser context.",
+      });
+    }
+  };
 
   const handleDownloadCiLockfile = () => {
     if (!receipt || isTampered) return;
@@ -269,17 +322,8 @@ export function CryptoLockPanel({
 
   const handleCopyCiYaml = async () => {
     if (!receipt || isTampered) return;
-    const yaml = `name: LaunchGate Compliance Lock
-on: [pull_request]
-jobs:
-  verify-launch-lock:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Verify .launchgate.json Seal
-        run: node -e "const fs=require('fs');const l=JSON.parse(fs.readFileSync('.launchgate.json','utf8'));if(l.sha256!=='${receipt.sha256}')process.exit(1);"`;
     try {
-      await navigator.clipboard.writeText(yaml);
+      await navigator.clipboard.writeText(ciWorkflowYaml);
       setCopiedCi(true);
       onNotify?.({
         tone: "info",
@@ -294,6 +338,24 @@ jobs:
         description: "Copy permission blocked by browser context.",
       });
     }
+  };
+
+  const handleDownloadCiYaml = () => {
+    if (!receipt || isTampered) return;
+    const blob = new Blob([ciWorkflowYaml], {
+      type: "text/yaml;charset=utf-8",
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "verify-launchgate.yml";
+    a.click();
+    URL.revokeObjectURL(url);
+    onNotify?.({
+      tone: "verified",
+      title: "Workflow YAML Exported",
+      description: "Commit under .github/workflows/verify-launchgate.yml.",
+    });
   };
 
   return (
@@ -441,35 +503,82 @@ jobs:
 
           {showCiLockfile && !isTampered && (
             <div className="mt-2.5 space-y-2 rounded border border-white/[0.08] bg-[#09090B] p-2.5 text-[10.5px]">
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-mono text-[10px] uppercase text-[#A1A1AA]">
-                  .launchgate.json
-                </span>
-                <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] pb-2">
+                <div className="flex items-center gap-1 rounded border border-white/[0.08] bg-[#111114] p-0.5">
                   <button
                     type="button"
-                    onClick={handleDownloadCiLockfile}
-                    className="flex items-center gap-1 font-mono text-[10px] text-[#10B981] hover:underline"
+                    onClick={() => setCiTab("json")}
+                    className={`rounded px-2 py-0.5 font-mono text-[10px] transition-colors ${
+                      ciTab === "json"
+                        ? "bg-[#18181B] text-[#F4F4F5]"
+                        : "text-[#71717A] hover:text-[#A1A1AA]"
+                    }`}
                   >
-                    <Download className="h-3 w-3" strokeWidth={1.75} />
-                    <span>Download</span>
+                    .launchgate.json
                   </button>
                   <button
                     type="button"
-                    onClick={() => void handleCopyCiYaml()}
-                    className="flex items-center gap-1 font-mono text-[10px] text-[#38BDF8] hover:underline"
+                    onClick={() => setCiTab("yaml")}
+                    className={`rounded px-2 py-0.5 font-mono text-[10px] transition-colors ${
+                      ciTab === "yaml"
+                        ? "bg-[#18181B] text-[#F4F4F5]"
+                        : "text-[#71717A] hover:text-[#A1A1AA]"
+                    }`}
                   >
-                    {copiedCi ? (
-                      <Check className="h-3 w-3" strokeWidth={1.75} />
-                    ) : (
-                      <Copy className="h-3 w-3" strokeWidth={1.75} />
-                    )}
-                    <span>{copiedCi ? "Copied CI" : "Copy GH Action"}</span>
+                    GitHub Action (.yml)
                   </button>
                 </div>
+
+                {ciTab === "json" ? (
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => void handleCopyCiJson()}
+                      className="flex items-center gap-1 font-mono text-[10px] text-[#38BDF8] hover:underline"
+                    >
+                      {copiedCiJson ? (
+                        <Check className="h-3 w-3" strokeWidth={1.75} />
+                      ) : (
+                        <Copy className="h-3 w-3" strokeWidth={1.75} />
+                      )}
+                      <span>{copiedCiJson ? "Copied" : "Copy JSON"}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleDownloadCiLockfile}
+                      className="flex items-center gap-1 font-mono text-[10px] text-[#10B981] hover:underline"
+                    >
+                      <Download className="h-3 w-3" strokeWidth={1.75} />
+                      <span>Download</span>
+                    </button>
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => void handleCopyCiYaml()}
+                      className="flex items-center gap-1 font-mono text-[10px] text-[#38BDF8] hover:underline"
+                    >
+                      {copiedCi ? (
+                        <Check className="h-3 w-3" strokeWidth={1.75} />
+                      ) : (
+                        <Copy className="h-3 w-3" strokeWidth={1.75} />
+                      )}
+                      <span>{copiedCi ? "Copied" : "Copy YAML"}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleDownloadCiYaml}
+                      className="flex items-center gap-1 font-mono text-[10px] text-[#10B981] hover:underline"
+                    >
+                      <Download className="h-3 w-3" strokeWidth={1.75} />
+                      <span>Download .yml</span>
+                    </button>
+                  </div>
+                )}
               </div>
-              <pre className="max-h-28 overflow-auto font-mono text-[10px] leading-relaxed text-[#A1A1AA]">
-                {ciLockfileJson}
+              <pre className="max-h-36 overflow-auto font-mono text-[10px] leading-relaxed text-[#A1A1AA]">
+                {ciTab === "json" ? ciLockfileJson : ciWorkflowYaml}
               </pre>
             </div>
           )}

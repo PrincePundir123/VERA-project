@@ -84,6 +84,9 @@ export function RedlineDiffModal({
               </h3>
               <p className="font-mono text-[11px] tabular-nums text-[#A1A1AA]">
                 {revisedCount} of {findings.length} finding(s) rewritten
+                {revisedCount === 0
+                  ? " · Approve revisions in the Human Gate to preview live replacements"
+                  : ""}
               </p>
             </div>
           </div>
@@ -125,21 +128,40 @@ export function RedlineDiffModal({
             <div className="space-y-2 p-3">
               {findings.map((f, idx) => {
                 const dec = decisions[f.id];
-                const isRevised = dec?.status === "APPROVED_REVISION";
+                const isRevised =
+                  dec?.status === "APPROVED_REVISION" &&
+                  Boolean(dec.revisedText?.trim());
                 return (
                   <div
                     key={f.id}
                     className={`rounded border p-2.5 text-xs ${
                       isRevised
-                        ? "border-[#F43F5E]/30 bg-[#F43F5E]/[0.06]"
+                        ? "border-[#10B981]/30 bg-[#111114]"
                         : "border-white/[0.08] bg-[#111114]"
                     }`}
                   >
-                    <div className="font-mono text-[10px] text-[#71717A]">
-                      R0{idx + 1} · [{f.primaryArticleId}]
+                    <div className="flex items-center justify-between gap-2 font-mono text-[10px] text-[#71717A]">
+                      <span>
+                        R0{idx + 1} · [{f.primaryArticleId}]
+                      </span>
+                      <span
+                        className={
+                          isRevised
+                            ? "text-[#10B981]"
+                            : dec?.status === "CLOSED_FOUNDER_VERIFIED"
+                              ? "text-[#10B981]"
+                              : dec?.status === "OVERRIDDEN_RISK_ACCEPTED"
+                                ? "text-[#F59E0B]"
+                                : dec?.status === "BLOCKER_COUNSEL_REQUIRED"
+                                  ? "text-[#F43F5E]"
+                                  : "text-[#71717A]"
+                        }
+                      >
+                        {dec?.status ?? "PENDING"}
+                      </span>
                     </div>
                     <p
-                      className={`mt-1 break-words font-mono text-[11px] leading-relaxed ${
+                      className={`mt-1.5 break-words rounded border border-[#F43F5E]/25 bg-[#F43F5E]/[0.05] px-2 py-1.5 font-mono text-[11px] leading-relaxed ${
                         isRevised
                           ? "text-[#F43F5E] line-through"
                           : "text-[#F4F4F5]"
@@ -147,6 +169,24 @@ export function RedlineDiffModal({
                     >
                       {f.verbatimQuote}
                     </p>
+                    {isRevised && dec?.revisedText && (
+                      <div className="mt-1.5 rounded border border-[#10B981]/35 bg-[#10B981]/[0.07] px-2 py-1.5">
+                        <div className="font-mono text-[9.5px] uppercase tracking-wider text-[#10B981]">
+                          Approved Rewrite
+                        </div>
+                        <p className="mt-0.5 break-words font-mono text-[11px] leading-relaxed text-[#10B981]">
+                          {dec.revisedText}
+                        </p>
+                      </div>
+                    )}
+                    {!isRevised &&
+                      dec &&
+                      dec.status !== "PENDING" &&
+                      dec.founderRationale && (
+                        <div className="mt-1.5 rounded border border-white/[0.08] bg-[#18181B] px-2 py-1 font-mono text-[10px] text-[#A1A1AA]">
+                          Rationale: {dec.founderRationale}
+                        </div>
+                      )}
                   </div>
                 );
               })}
