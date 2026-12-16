@@ -150,15 +150,34 @@ export function extractDomSignalsFromHtml(html: string): DomSignals {
     const tag = match[0];
     if (/\bchecked\b/i.test(tag)) {
       const snippetStart = Math.max(0, match.index - 40);
-      const snippetEnd = Math.min(html.length, match.index + tag.length + 140);
+      const rawAfter = html.slice(
+        match.index + tag.length,
+        Math.min(html.length, match.index + tag.length + 140),
+      );
+      const labelEndIdx = rawAfter.search(/<\/(label|li|p|div|form)>/i);
+      const boundedAfter =
+        labelEndIdx >= 0 ? rawAfter.slice(0, labelEndIdx) : rawAfter;
       const contextText = decodeHtmlEntities(
-        html.slice(snippetStart, snippetEnd).replace(/<[^>]+>/g, " "),
+        `${html.slice(snippetStart, match.index)} ${boundedAfter}`.replace(
+          /<[^>]+>/g,
+          " ",
+        ),
       )
         .replace(/\s+/g, " ")
         .trim();
-      precheckedCheckboxes.push(
-        contextText || "Pre-checked <input type='checkbox' checked> detected",
-      );
+      const combinedContext = `${tag} ${contextText}`;
+      const isUiPreferenceToggle =
+        /\b(monthly|annual|yearly|billing|dark\s*mode|light\s*mode|theme|currency|remember\s+me)\b/i.test(
+          combinedContext,
+        ) &&
+        !/\b(subscribe|marketing|promo|newsletter|updates|offers|consent|terms|privacy|whatsapp|sms|partner|train|cookie)\b/i.test(
+          combinedContext,
+        );
+      if (!isUiPreferenceToggle) {
+        precheckedCheckboxes.push(
+          contextText || "Pre-checked <input type='checkbox' checked> detected",
+        );
+      }
     }
   }
 
@@ -172,8 +191,18 @@ export function extractDomSignalsFromHtml(html: string): DomSignals {
     );
 
   const countdownPatternsDetected: string[] = [];
-  const urgencyMatches = html.match(
-    /(only\s+\d+\s+left|offer\s+ends\s+in\s+\d{1,2}:\d{2}|expires\s+in\s+\d{1,2}:\d{2}|countdown|timer)/gi,
+  const visibleHtmlText = decodeHtmlEntities(
+    html
+      .replace(/<script[\s\S]*?<\/script>/gi, " ")
+      .replace(/<style[\s\S]*?<\/style>/gi, " ")
+      .replace(/<noscript[\s\S]*?<\/noscript>/gi, " ")
+      .replace(/<svg[\s\S]*?<\/svg>/gi, " ")
+      .replace(/<[^>]+>/g, " "),
+  )
+    .replace(/\s+/g, " ")
+    .trim();
+  const urgencyMatches = visibleHtmlText.match(
+    /(only\s+\d+\s+(?:bottles?|items?|spots?|seats?|left)|offer\s+ends\s+in\s+\d{1,2}:\d{2}|expires\s+in\s+\d{1,2}:\d{2}|flash\s+sale\s+ends\s+in|before\s+cart\s+expires)/gi,
   );
   if (urgencyMatches) {
     for (const item of urgencyMatches.slice(0, 5)) {

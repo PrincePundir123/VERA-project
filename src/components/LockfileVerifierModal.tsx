@@ -5,16 +5,30 @@ import {
   AlertOctagon,
   AlertTriangle,
   FileCheck2,
+  FlaskConical,
   Loader2,
   RotateCcw,
   ShieldCheck,
   Upload,
   X,
 } from "lucide-react";
+import { createDecisionLock, sha256Hex } from "@/lib/crypto-lock";
 import {
   verifyLaunchLockfile,
   type LockfileVerificationResult,
 } from "@/lib/lockfile-verifier";
+
+const SAMPLE_VERIFIED_COPY = `PulseAI — Autonomous Revenue Copilot for Modern GTM Teams
+
+Headline:
+Cut outbound research time by up to 60% in 14 days — human-in-the-loop AI workflows built for GTM teams (results vary by pipeline volume).
+
+Start Free Workspace:
+Work Email: [ founder@acme.io ]
+[ ] Optional: Email me PulseAI product updates and playbooks (you can unsubscribe with 1 click anytime).
+
+Data Handling:
+Your workspace data is never used to train foundation models by default.`;
 
 interface LockfileVerifierModalProps {
   isOpen: boolean;
@@ -86,6 +100,72 @@ export function LockfileVerifierModal({
     setLockfileText("");
     setLaunchCopy("");
     setResult(null);
+  };
+
+  const handleLoadSampleProof = async () => {
+    setIsVerifying(true);
+    try {
+      const lockedAt = new Date().toISOString();
+      const normalizedCopy = SAMPLE_VERIFIED_COPY.replace(/\r\n/g, "\n");
+      const receipt = await createDecisionLock({
+        auditId: "lg-sample-proof",
+        approvedCopy: normalizedCopy,
+        targetMarkets: ["EU", "US", "IN"],
+        adjudicatedFindings: [],
+        founderRationales: [],
+        modelDisclosure: {
+          mode: "GROQ_FREE",
+          activeModelLabel: "Groq Free · openai/gpt-oss-120b",
+          totalTokens: 4820,
+          costUsd: 0,
+        },
+        lockedAt,
+      });
+      const approvedCopySha256 = await sha256Hex(normalizedCopy);
+      const sampleJson = JSON.stringify(
+        {
+          schema: "launchgate.ci-lock.v1",
+          auditId: receipt.payload.auditId,
+          sha256: receipt.sha256,
+          approvedCopySha256,
+          clearanceLevel: "CLEARED",
+          targetMarkets: receipt.payload.targetMarkets,
+          lockedAt,
+        },
+        null,
+        2,
+      );
+      setLockfileText(sampleJson);
+      setLaunchCopy(normalizedCopy);
+      const verification = await verifyLaunchLockfile(sampleJson, normalizedCopy);
+      setResult(verification);
+    } catch (err) {
+      setResult({
+        status: "INVALID_LOCKFILE",
+        message:
+          err instanceof Error
+            ? err.message
+            : "Failed to build sample signed proof.",
+        checkedAt: new Date().toISOString(),
+      });
+    } finally {
+      setIsVerifying(false);
+    }
+  };
+
+  const handleTamperOneChar = async () => {
+    if (!lockfileText.trim() || !launchCopy.trim()) return;
+    const mutated = launchCopy.includes("60%")
+      ? launchCopy.replace("60%", "61%")
+      : `${launchCopy}!`;
+    setLaunchCopy(mutated);
+    setIsVerifying(true);
+    try {
+      const verification = await verifyLaunchLockfile(lockfileText, mutated);
+      setResult(verification);
+    } finally {
+      setIsVerifying(false);
+    }
   };
 
   const canVerify =
@@ -301,15 +381,39 @@ export function LockfileVerifierModal({
           )}
         </div>
 
-        <div className="flex items-center justify-between gap-2 border-t border-white/[0.08] bg-[#09090B] px-5 py-3">
-          <button
-            type="button"
-            onClick={handleReset}
-            className="flex h-8 items-center gap-1.5 rounded-md border border-white/[0.08] bg-[#18181B] px-3 text-xs font-medium text-[#A1A1AA] transition-colors hover:text-[#F4F4F5]"
-          >
-            <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.75} />
-            <span>Reset</span>
-          </button>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.08] bg-[#09090B] px-5 py-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={handleReset}
+              className="flex h-8 items-center gap-1.5 rounded-md border border-white/[0.08] bg-[#18181B] px-3 text-xs font-medium text-[#A1A1AA] transition-colors hover:text-[#F4F4F5]"
+            >
+              <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.75} />
+              <span>Reset</span>
+            </button>
+
+            <button
+              type="button"
+              disabled={isVerifying}
+              onClick={() => void handleLoadSampleProof()}
+              className="flex h-8 items-center gap-1.5 rounded-md border border-white/[0.08] bg-[#18181B] px-3 text-xs font-medium text-[#38BDF8] transition-colors hover:bg-[#1E1E22] disabled:opacity-45"
+            >
+              <FlaskConical className="h-3.5 w-3.5" strokeWidth={1.75} />
+              <span>Load Sample Proof</span>
+            </button>
+
+            {result?.status === "VALID" && (
+              <button
+                type="button"
+                disabled={isVerifying}
+                onClick={() => void handleTamperOneChar()}
+                className="flex h-8 items-center gap-1.5 rounded-md border border-[#F43F5E]/40 bg-[#F43F5E]/10 px-3 text-xs font-medium text-[#F43F5E] transition-colors hover:bg-[#F43F5E]/20 disabled:opacity-45"
+              >
+                <AlertOctagon className="h-3.5 w-3.5" strokeWidth={1.75} />
+                <span>Tamper 1 Char</span>
+              </button>
+            )}
+          </div>
 
           <button
             type="button"

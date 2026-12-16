@@ -84,7 +84,7 @@ Open `http://localhost:3000` for the 3-pane LaunchGate workbench, or `http://loc
 
 ```bash
 npx tsc --noEmit   # Strict TypeScript check
-npm test           # Vitest unit tests (34 tests across 8 files)
+npm test           # Vitest unit tests (37 tests across 9 files)
 npm run lint       # ESLint check
 npm run build      # Production Next.js build
 ```

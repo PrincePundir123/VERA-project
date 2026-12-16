@@ -1,3 +1,4 @@
+import { ENFORCEMENT_CASES, LEGAL_CORPUS } from "@/data/corpus-loader";
 import { MARKET_OPTIONS } from "@/data/founder-presets";
 import type {
   FindingDecision,
@@ -8,6 +9,17 @@ import type {
   RuntimeTelemetry,
   TimeSavedBreakdownRow,
 } from "@/types/launchgate";
+
+function buildFlexibleQuoteRegex(quote: string): RegExp | null {
+  const trimmed = quote.trim();
+  if (!trimmed) return null;
+  const escaped = trimmed
+    .replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+    .replace(/['’‘]/g, "['’‘]")
+    .replace(/["“”]/g, '["“”]')
+    .replace(/\s+/g, "\\s+");
+  return new RegExp(escaped);
+}
 
 export function buildApprovedCopy(
   originalCopy: string,
@@ -27,8 +39,13 @@ export function buildApprovedCopy(
       const replacement = decision.revisedText.trim();
       if (target && updated.includes(target)) {
         updated = updated.replace(target, replacement);
-      } else if (!updated.includes(replacement)) {
-        updated = `${updated}\n\n[Approved Revision — ${finding.primaryArticleId}]: ${replacement}`;
+      } else {
+        const fuzzy = buildFlexibleQuoteRegex(target);
+        if (fuzzy && fuzzy.test(updated)) {
+          updated = updated.replace(fuzzy, replacement);
+        } else if (!updated.includes(replacement)) {
+          updated = `${updated}\n\n[Approved Revision — ${finding.primaryArticleId}]: ${replacement}`;
+        }
       }
     }
   }
@@ -41,10 +58,10 @@ export function buildTimeSavedBreakdown(
 ): LaunchClearanceReport["timeSaved"] {
   const rows: TimeSavedBreakdownRow[] = [
     {
-      step: "1. Multi-jurisdiction statutory lookup (GDPR, DSA, AI Act, FTC, UK DMCC)",
+      step: "1. Multi-jurisdiction statutory lookup (EU GDPR/DSA/AI Act, UK DMCC, US FTC, India DPDP/CCPA/SEBI)",
       manualMinutes: 95,
       launchGateSeconds: 2,
-      notes: "BM25 + jurisdiction-weighted retrieval across 35 curated articles",
+      notes: `BM25 + jurisdiction-weighted retrieval across ${LEGAL_CORPUS.length} curated articles`,
     },
     {
       step: "2. Dark-pattern & consent DOM inspection",
@@ -56,7 +73,7 @@ export function buildTimeSavedBreakdown(
       step: "3. Precedent matching & regulator attack simulation",
       manualMinutes: 60,
       launchGateSeconds: 4,
-      notes: "18 historical CNIL / FTC / CMA / DGCCRF cases mapped to claims",
+      notes: `${ENFORCEMENT_CASES.length} historical CNIL / FTC / CMA / DGCCRF / CCPA / SEBI cases mapped to claims`,
     },
     {
       step: "4. Compliant copy drafting & ambiguity resolution",
@@ -154,7 +171,7 @@ export function compileLaunchReport(params: {
 
 - **Audit ID:** \`${params.auditId}\`
 - **Clearance Status:** \`${params.policy.clearanceLevel}\`
-- **Target Markets:** ${marketNames || "EU, UK, US"}
+- **Target Markets:** ${marketNames || "EU, UK, US, India"}
 - **Locked Timestamp:** ${params.lockedAt ?? "Pending Lock"}
 - **SHA-256 Decision Digest:** \`${params.sha256 ?? "Not yet signed"}\`
 - **Runtime Model Disclosure:** ${params.telemetry.activeModelLabel} (Mode: \`${params.telemetry.mode}\`, Tokens: ${params.telemetry.totalTokens}, Cost: \$0.00)
