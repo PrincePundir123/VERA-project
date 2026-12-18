@@ -6,14 +6,15 @@
 
 Built for **HETIC 2026 — AI Agents for Founders Challenge** *(Human-Judgment Checkpoint Track)*
 
+[![Live App](https://img.shields.io/badge/Live_App-vera--project--zeta.vercel.app-10B981?style=for-the-badge)](https://vera-project-zeta.vercel.app/)
 [![Watch Demo Video](https://img.shields.io/badge/▶_Watch_Demo_Video-YouTube-FF0000?style=for-the-badge)](https://youtu.be/SvsQLg4jkz0)
 [![GitHub Repository](https://img.shields.io/badge/GitHub-VERA--project-18181B?style=for-the-badge&logo=github)](https://github.com/PrincePundir123/VERA-project)
 [![Devpost Write-Up](https://img.shields.io/badge/Docs-Devpost_Submission-0EA5E9?style=for-the-badge)](docs/DEVPOST_SUBMISSION.md)
-[![Architecture Spec](https://img.shields.io/badge/Spec-ARCHITECTURE.md-10B981?style=for-the-badge)](ARCHITECTURE.md)
+[![Architecture Spec](https://img.shields.io/badge/Spec-ARCHITECTURE.md-3B82F6?style=for-the-badge)](ARCHITECTURE.md)
 
 </div>
 
-> **Click the workbench preview below to watch the full 4:53 demo on YouTube:** [youtu.be/SvsQLg4jkz0](https://youtu.be/SvsQLg4jkz0)
+> **Live Demo:** [vera-project-zeta.vercel.app](https://vera-project-zeta.vercel.app/) · **Judge Pack:** [vera-project-zeta.vercel.app/submission](https://vera-project-zeta.vercel.app/submission) · **YouTube Walkthrough:** [youtu.be/SvsQLg4jkz0](https://youtu.be/SvsQLg4jkz0) *(click image below to watch)*
 
 [![LaunchGate 3-pane compliance workbench — click to watch the demo video](docs/screenshots/01-workbench-audit.png)](https://youtu.be/SvsQLg4jkz0)
 
@@ -122,7 +123,7 @@ npm run lint       # ESLint check
 npm run build      # Production Next.js build
 ```
 
-> Deployable to **Vercel** in one click (Framework: `Next.js`, zero database required; set `GROQ_API_KEY` from `.env.example`).
+> **Deployed Live on Vercel:** [https://vera-project-zeta.vercel.app](https://vera-project-zeta.vercel.app/) (Framework: `Next.js`, zero database required; open-weight inference via `GROQ_API_KEY`).
 
 ---
 

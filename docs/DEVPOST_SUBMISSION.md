@@ -4,7 +4,7 @@
 **Tagline:** Adversarial pre-launch EU/UK/US/India marketing & privacy compliance red-teaming with a mandatory Human-Judgment Pause Gate, `.launchgate.json` CI lockfile, and SHA-256 tamper-proof sign-off.  
 **Track:** AI Agents for Founders Challenge — HETIC 2026 (Including the €150 Human-Judgment Checkpoint Award Criteria)  
 **Demo Video (YouTube):** https://youtu.be/SvsQLg4jkz0 · **GitHub Repository:** https://github.com/PrincePundir123/VERA-project  
-**Live Demo:** `https://YOUR-VERCEL-PROJECT.vercel.app` *(replace after Vercel deployment)*
+**Live Demo:** https://vera-project-zeta.vercel.app/ · **Judge Pack Route:** https://vera-project-zeta.vercel.app/submission
 
 ---
 
@@ -45,7 +45,7 @@ Early-stage startup founders routinely ship landing pages, paid Meta ads, UPI/ca
 | **Total** | **270 min (4.5 hrs)** | **~1.6 min (99% faster)** |
 
 ## 5. Built-In Judge Pack (`/submission`)
-Visit `/submission` in the live app for the interactive SVG Architecture Diagram, live Equal Access AI Model Disclosure Table, Time-Saved Breakdown, Human vs. Agent Judgment Matrix (including EU/UK/US/India), and Responsible AI & Non-Legal-Advice Limitations Statement.
+Visit https://vera-project-zeta.vercel.app/submission (`/submission` in the live app) for the interactive SVG Architecture Diagram, live Equal Access AI Model Disclosure Table, Time-Saved Breakdown, Human vs. Agent Judgment Matrix (including EU/UK/US/India), and Responsible AI & Non-Legal-Advice Limitations Statement.
 
 ## 6. Video Walkthrough
 Watch the complete end-to-end walkthrough—covering preset red-teaming, Live URL DOM scraping, mandatory Human-Judgment Pause Gate (`Agent 3` pushback), inline Redline Diff, Web Crypto SHA-256 tamper proof, CI lockfile export, independent offline verification, Chained Audit History, and `/submission` Judge Pack—at **https://youtu.be/SvsQLg4jkz0**.
