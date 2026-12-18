@@ -1,103 +1,225 @@
-# LaunchGate — Founder GTM Geo-Compliance Red-Teamer
+# LaunchGate — Pre-Launch Geo-Compliance Red-Teamer for Founders
 
-> **HETIC 2026 — AI Agents for Founders Challenge**  
-> Pre-launch adversarial compliance red-teaming across **EU (GDPR, DSA, AI Act Art. 50, UCPD, EmpCo 2024/825, French Law 2023-451)**, **UK (CMA, ASA, DMCC Act 2024)**, **US (FTC Section 5, 16 CFR 255, ROSCA, AI Claims, HIPAA/SEC)**, and **India (DPDP Act 2023 Secs. 5/6/9, CCPA Dark Patterns 2023, CPA 2019 Sec. 2(28), CCPA Greenwashing 2024, CCPA/ASCI Influencer Rules, SEBI/RBI KFS)**—with a **Mandatory Human-Judgment Pause Gate**, **`.launchgate.json` CI Lock**, and **Web Crypto SHA-256 Tamper-Proof Sign-Off**.
+Pre-launch marketing and privacy red-teaming across **EU**, **France**, **UK**, **US**, and **India** regulations—enforced by a **deterministic rule engine**, **grounded legal retrieval**, a **mandatory Human-Judgment Pause Gate**, and **Web Crypto SHA-256 tamper-proof sign-off** at **$0.00 runtime cost**.
 
-**Live Demo:** `https://YOUR-VERCEL-PROJECT.vercel.app` *(replace after Vercel deployment)* · **Demo Script:** [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md)
+Built for **HETIC 2026 — AI Agents for Founders Challenge** *(targeting the Human-Judgment Checkpoint track)*.
 
----
-
-## Why LaunchGate?
-
-Early-stage founders move fast—and accidentally ship launch pages, Meta ads, and pricing flows with pre-checked GDPR or DPDP consent boxes, silent AI model-training clauses, fake countdown timers, unqualified *"100% Eco-Friendly"* claims, ₹199 checkout basket sneaking, assured APY promises, or *"1-click signup vs. 15-min call to cancel"* traps. A single CNIL, DGCCRF, CMA, FTC, CCPA, or SEBI enforcement notice can derail a seed-stage launch.
-
-**LaunchGate** acts as an adversarial pre-launch regulator simulator across **5 target markets** (**EU**, **France / EU Marketing**, **UK**, **US**, **India**) and **4 one-click founder presets** (*PulseAI*, *VerdantGlow*, *MetricFlow*, and *KinetixFin India*):
-1. Scans copy & live staging HTML in **0 tokens** using deterministic regex + DOM rules (including `DET-HIPAA-PHI`, `DET-SEC-GUARANTEED-YIELD`, and `DET-IN-BASKET-SNEAKING-DRIP`).
-2. Grounds every critique via **domain-aware BM25 + jurisdiction-weighted retrieval** (dampening unrelated AI citations on non-AI copy while boosting climate and fintech articles) over **43 curated real statutory articles** (`src/data/legal-corpus.json`, including 8 Indian statutes) and **22 historical enforcement precedents** (`src/data/enforcement-cases.json`, including 4 Indian cases).
-3. Orchestrates **4 specialized AI agents** with strict Zod validation and **5 selectable Regulator Personas** (*All Regulators*, *CNIL France*, *DGCCRF FR*, *US FTC*, *India CCPA/DPDP*).
-4. Enforces a **Mandatory Human-Judgment Pause Gate**—physically blocking export until the founder revises, defends (under Agent 3 pushback), or escalates every risk to counsel.
-5. Signs the approved copy & rationales with **Web Crypto SHA-256**, chains launches in a persistent **Audit History Drawer**, and exports a **`.launchgate.json` + GitHub Actions CI Lock**.
+- **Architecture & Spec:** [ARCHITECTURE.md](ARCHITECTURE.md)
+- **Devpost Submission Pack:** [docs/DEVPOST_SUBMISSION.md](docs/DEVPOST_SUBMISSION.md)
+- **2-Minute Live Demo Script:** [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md)
+- **Built-In Judge Pack Route:** `/submission` *(interactive SVG architecture diagram, live AI model disclosure table, time-saved breakdown, and responsible-AI matrix)*
 
 ---
 
-## Architecture & 4-Agent Pipeline
-
-1. **Deterministic Pre-Flight Scanner (`src/lib/deterministic-scanner.ts` · 0 tokens):** Catches pre-checked boxes (`[x]` or `<input type="checkbox" checked>`), silent AI training clauses, guaranteed-ROI claims, fake countdowns, greenwashing, undisclosed influencer quotes, hidden auto-renewals, asymmetric cancellation, HIPAA PHI exposure, SEC/SEBI guaranteed yields, and checkout basket sneaking / drip pricing (`DET-IN-BASKET-SNEAKING-DRIP`).
-2. **Domain-Aware BM25 & Jurisdiction-Weighted Retriever (`src/lib/retriever.ts`):** Matches copy + pre-flight signals against **43 statutory articles** & **22 real enforcement precedents** (`CNIL v. Google` €150M, `Garante v. OpenAI`, `FTC v. Epic Games` \$245M, `FTC v. DoNotPay`, `UK CMA v. Emma Sleep`, `DGCCRF` influencer sweep, `CCPA Dark Patterns Notices`, `SEBI & ASCI Finfluencer Orders`, etc.) with AI dampening on non-AI pages and domain boosts for climate/fintech copy.
-3. **Agent 1 — Claim Extractor (`src/lib/agents/claim-extractor.ts`):** Pulls testable claims, consent boxes, pricing terms, and legitimate safeguards.
-4. **Agent 2 — Adversarial Red-Team Auditor (`src/lib/agents/red-team-auditor.ts`):** Applies the selected Regulator Persona (`MULTI_REGULATOR`, `CNIL_EU`, `DGCCRF_FR`, `FTC_US`, `CCPA_DPDP_IN`) to generate regulator attack scenarios, exact verbatim quotes, clickable legal citation pills, enforcement precedents, safe rewrites, and **Counter-Evidence / Ambiguity Questions** where the AI refuses to guess.
-5. **Agent 3 — Human-Checkpoint Adjudicator (`src/lib/agents/adjudicator.ts`):** Evaluates the founder's typed defense during the Pause Gate; pushes back on lazy excuses (*"everyone does it"*, *"just ignore"*) and accepts verified operational controls (GeoIP default-off checkboxes, self-serve cancellation, RBI KFS, Grievance Officer, etc.).
-6. **Agent 4 — Report Compiler, SHA-256 Lock & Chained Ledger (`src/lib/agents/report-compiler.ts`, `src/lib/crypto-lock.ts`, `src/lib/workbench-ledger.ts`):** Computes canonical JSON SHA-256 digests (`crypto.subtle.digest`), generates Markdown + Print-to-PDF Clearance Certificates, and maintains a multi-run chained ledger.
+![LaunchGate 3-pane pre-launch compliance workbench auditing PulseAI](docs/screenshots/01-workbench-audit.png)
 
 ---
 
-## Workbench Features
+## Why We Built LaunchGate
 
-- **1-Click Live URL Sample Chips (`src/components/InputRail.tsx`):** Quick-fill public URL chips (**StubbleTrail · Climate**, **Linear · SaaS Pricing**, **Allbirds · D2C Eco**) let founders and judges test the SSRF-hardened live HTML DOM scraper in one click without typing a URL.
-- **Animated Readiness Score & Statutory Exposure Band (`src/lib/readiness-score.ts`):** Shows live `initial → current` readiness (`0–100`) with a Framer Motion progress bar, **Regulator Lens** badge, and active statutory penalty band (GDPR, UK DMCC, EU DSA, India DPDP/CCPA/SEBI, UCPD, FTC) that updates dynamically as risks resolve.
-- **Inline Clause-by-Clause Redline Diff (`src/components/RedlineDiffModal.tsx`):** Displays struck-through original risky sentences paired with emerald approved rewrites alongside assembled shippable copy and 1-click **Copy Clean Copy**.
-- **Two-Tab CI Lock & Live 1-Character Tamper Test (`src/components/CryptoLockPanel.tsx`):** Computes both canonical `sha256` and `approvedCopySha256`, offers live post-approval tamper invalidation if 1 character changes, and exports **`.launchgate.json`**, **`launch-copy.txt`**, and **`verify-launchgate.yml` (GitHub Action)** to block CI deploys if copy drifts after sign-off.
-- **Independent Lockfile Verifier (`src/components/LockfileVerifierModal.tsx` + `src/lib/lockfile-verifier.ts`):** Accessible via **Verify Lockfile** in the persistent top bar across both `/` and `/submission` so any judge, lawyer, or investor can paste or upload `.launchgate.json` + `launch-copy.txt` and independently verify the SHA-256 seal in a fresh browser session.
-- **Chained Audit History Drawer (`src/components/AuditHistoryDrawer.tsx`):** Persists signed launches as SHA-256 hash-chained blocks with target market pills (`EU`, `UK`, `US`, `IN`, etc.), per-block lockfile download (including `approvedCopySha256`), **Verify Chain**, **Simulate Tamper**, **Restore Clean Chain**, and **Clear**.
+Early-stage startup teams ship landing pages, paid ad campaigns, and pricing flows over a single weekend. Under launch pressure, small copy or UX shortcuts turn into high-penalty compliance traps:
 
----
+- Pre-checked marketing boxes wrapped around email capture forms (`[x] Yes, send me partner offers`)
+- Passive consent clauses buried in footer fine print (*"we may train our proprietary models on workspace prompts and call transcripts"*)
+- Fake countdown timers, undisclosed influencer endorsements, or `₹199` priority fees auto-added before UPI checkout
+- Frictionless *"Start Free Trial"* flows paired with *"email support 5 days in advance to cancel"* dark patterns
 
-## Strict Equal Access AI Policy (Zero Paid Models)
+Most AI compliance wrappers fail founders in two opposite ways: either they hallucinate statutory citations from model weights without reading actual law, or they silently rewrite the page with zero accountability or decision record.
 
-LaunchGate strictly uses **free-tier / open-weight Groq models** (and optional **Google AI Studio Free Tier** fallback) at **\$0.00 runtime cost**, never calling paid-only APIs:
-
-| Stage / Agent | Provider | Primary Model | Fallback Chain | Plan / Tier | Cost |
-|---|---|---|---|---|---|
-| Pre-Flight Scanner & BM25 Retriever | Local Deterministic Engine | Regex + DOM Parser + BM25 | Deterministic (`43` statutes / `22` cases) | Zero-Token Local | \$0.00 |
-| Agent 1 · Claim Extractor | Groq Free Tier (Fallback: Gemini Free / Offline) | `openai/gpt-oss-20b` | `openai/gpt-oss-120b` → `qwen/qwen3.8-27b` → `llama-3.1-8b-instant` → `gemini-3.5-flash-lite` → `gemini-2.5-flash` → Offline Grounded | Free Open-Weight (Gemini free-tier fallback) | \$0.00 |
-| Agent 2 · Adversarial Red-Team Auditor | Groq Free Tier (Fallback: Gemini Free / Offline) | `openai/gpt-oss-120b` | `qwen/qwen3.8-27b` → `openai/gpt-oss-20b` → `llama-3.3-70b-versatile` → `gemini-3.5-flash-lite` → `gemini-2.5-flash` → Offline Grounded | Free Open-Weight (Gemini free-tier fallback) | \$0.00 |
-| Agent 3 · Human-Checkpoint Adjudicator | Groq Free Tier (Fallback: Gemini Free / Offline) | `openai/gpt-oss-120b` | `qwen/qwen3.8-27b` → `openai/gpt-oss-20b` → `llama-3.3-70b-versatile` → `gemini-3.5-flash-lite` → `gemini-2.5-flash` → Offline Grounded | Free Open-Weight (Gemini free-tier fallback) | \$0.00 |
-| Agent 4 · Report Compiler & Crypto Lock | Local Deterministic + Web Crypto | SHA-256 Canonical Serializer | Local deterministic (`crypto.subtle.digest`) | Zero-Token Local | \$0.00 |
-
-- **Resilient Demo Guarantee:** If no API key is configured—or if a free-tier rate limit occurs during judging—the backend smoothly switches to **Offline Grounded Mode** (`deterministic-grounded-v1`: rule engine + BM25 + **43-article corpus**) with a visible UI badge, guaranteeing **zero crashes**.
+**LaunchGate fixes both:** deterministic checks run first (`0` tokens), LLM reasoning stays anchored to a curated **43-statute / 22-case corpus**, a **Human-Judgment Pause Gate** physically locks export until the founder actively resolves every finding, and Web Crypto seals the signed decision in SHA-256 so any post-approval edit is caught immediately.
 
 ---
 
-## Quick Local Setup
+## How It Works (Walkthrough)
 
-```bash
-# 1. Install dependencies
-npm install
+### 1. Deterministic Pre-Flight + Grounded Multi-Regulator Audit
+Load one of four realistic presets (*PulseAI EU+US*, *VerdantGlow France D2C*, *MetricFlow EU+UK SaaS*, *KinetixFin India Fintech*), paste custom copy, or test **Live URL** mode with one-click SSRF-safe sample chips (*StubbleTrail*, *Linear*, *Allbirds*). LaunchGate runs synchronous regex and HTML DOM rules (`<input type="checkbox" checked>`, missing privacy links, countdown markup) before invoking open-weight reasoning models.
 
-# 2. Create local env file (optional — works offline out of the box too!)
-cp .env.example .env.local
-# Add your free GROQ_API_KEY (and optional GEMINI_API_KEY) to .env.local
+Every finding displays the exact offending sentence, active statutory penalty band, live **Readiness Score (`0–100`)**, **Regulator Lens**, cleared compliant safeguards, and clickable citation pills backed by real enforcement penalties:
 
-# 3. Run dev server
-npm run dev
+![Clickable GDPR Article 7 citation popover with CNIL v. Criteo enforcement precedent](docs/screenshots/02-citation-precedent.png)
+
+### 2. Mandatory Human-Judgment Pause Gate (`Agent 3 Pushback`)
+Once red-teaming completes, execution stops in a physically locked state (`0 / N adjudicated`). Signing and export buttons remain disabled until the founder handles every flag using one of three explicit controls:
+1. **Revise:** Edit or approve a compliant rewrite inline.
+2. **Debate:** Submit a factual operational defense (e.g., GeoIP default-off boxes or self-serve cancellation). **Agent 3** challenges weak excuses (*"everyone does this"* / *"we are too small"*) and refuses to close the statutory gap unless the mitigation genuinely holds—or forces an explicit **Logged Risk Override**.
+3. **Counsel:** Escalate the item as `BLOCKER — COUNSEL REQUIRED` with two concrete questions drafted for legal counsel.
+
+![Agent 3 Adjudicator pushing back on a weak founder defense inside the Debate tab](docs/screenshots/03-human-gate-pushback.png)
+
+### 3. Inline Clause-by-Clause Redline Diff
+Before locking sign-off, founders can open the **Redline Diff** view to review original flagged sentences struck through in rose next to their emerald approved rewrites and copy the assembled shippable page text in one click:
+
+![Redline Diff modal comparing struck-through original clauses against approved rewrites](docs/screenshots/04-redline-diff.png)
+
+### 4. Web Crypto SHA-256 Lock, 1-Char Tamper Detection & CI Lockfile
+Signing computes canonical SHA-256 digests (`sha256` over the full signed audit payload and `approvedCopySha256` over the shippable text) in the browser via `crypto.subtle.digest`.
+
+Inside **Post-Approval Tamper Test**, modifying **even 1 single character** re-hashes the buffer live, immediately flips the receipt to **Approval Invalidated — Modified**, and disables `.md`, PDF, and `.launchgate.json` exports until re-verified. Signed runs append to a persistent **SHA-256 Chained Audit History Drawer**, and **Verify Lockfile** in the top navigation lets any reviewer validate a `.launchgate.json` + `launch-copy.txt` pair independently offline.
+
+![SHA-256 lock receipt detecting a single exclamation mark change as Approval Invalidated](docs/screenshots/05-crypto-tamper-proof.png)
+
+### 5. Built-In HETIC 2026 Judge Pack (`/submission`)
+The `/submission` route packages the interactive 6-stage architecture diagram, open-weight model disclosure table, before-vs-after time savings, human-vs-agent responsibility matrix, and responsible-AI limitations directly inside the live app:
+
+![Built-in Judge Pack page with interactive SVG pipeline diagram and open-weight AI disclosures](docs/screenshots/06-judge-pack.png)
+
+---
+
+## System Architecture
+
+```mermaid
+flowchart TB
+    Input["Onboarding<br/>4 Presets · Paste Copy · SSRF-Safe URL Scraper + 3 Sample Chips"] --> Scan
+    Scan["1 · Deterministic Scanner (0 tokens, &lt;5ms)<br/>Regex + HTML DOM Checkbox &amp; Timer Traps"] --> Retrieve
+    Retrieve["2 · Domain-Aware BM25 Retriever<br/>43 Curated Statutes · 22 Enforcement Cases"] --> Extract
+    Extract["3 · Agent 1: Claim Extractor<br/>openai/gpt-oss-20b (Zod Structured JSON)"] --> RedTeam
+    RedTeam["4 · Agent 2: Adversarial Red-Teamer<br/>openai/gpt-oss-120b · 5 Regulator Personas<br/>Findings + Ambiguity Questions + Safeguards"] --> Gate
+    Gate{{"5 · MANDATORY HUMAN PAUSE GATE<br/>Export Locked Until Every Flag Adjudicated"}}
+    Gate -->|"Revise"| Resolve["Inline Rewrite + Redline Diff"]
+    Gate -->|"Debate"| Agent3["Agent 3: Adjudicator<br/>Pushes Back on Weak Excuses"]
+    Gate -->|"Escalate"| Counsel["Legal Blocker + 2 Counsel Questions"]
+    Resolve --> Lock
+    Agent3 -->|"Verified or Override"| Lock
+    Counsel --> Lock
+    Lock["6 · Agent 4 + Web Crypto SHA-256 Seal<br/>Tamper Proof · .launchgate.json + GitHub Action · Audit Chain"]
 ```
 
-Open `http://localhost:3000` for the 3-pane LaunchGate workbench, or `http://localhost:3000/submission` for the **HETIC 2026 Judge Pack** (Interactive Architecture SVG, live AI Model Disclosure Table, Time-Saved Breakdown, Human vs. Agent Judgment Matrix, and Responsible AI Statement).
-
-### Obtaining Free API Keys
-- **Groq Free Tier (Recommended):** Visit [https://console.groq.com/keys](https://console.groq.com/keys), sign in (no credit card required), create an API key, and set `GROQ_API_KEY=...` in `.env.local`.
-- **Google AI Studio Free Tier (Optional Fallback):** Visit [https://aistudio.google.com/apikey](https://aistudio.google.com/apikey), generate a key, and set `GEMINI_API_KEY=...` in `.env.local`.
+### Engineering Tradeoffs Worth Noting
+- **Zero-token deterministic first:** Catching `[x]` checkboxes, hidden auto-renewals, guaranteed APY yields, and drip fees in deterministic TypeScript guarantees instant baseline accuracy even if every upstream LLM API key is missing or rate-limited.
+- **Domain-aware BM25 retrieval:** Generic keyword matching tends to over-cite AI regulations on plain retail/fintech pages. LaunchGate applies AI-citation dampening on non-AI copy while boosting climate claims (EmpCo `2024/825`, CCPA Greenwashing) and financial copy (SEBI, RBI KFS, SEC).
+- **SSRF protection in `/api/scrape`:** URL ingestion validates `http:`/`https:` schemes, rejects credentials in URLs, resolves hostnames via `node:dns/promises`, blocks loopback (`127.0.0.0/8`, `::1`), RFC1918 private subnets, CGNAT, and cloud metadata IPs (`169.254.0.0/16`) across up to 3 redirects with an 8s timeout and 1.5 MB read limit.
+- **Zero server-side data persistence:** No external database is wired. Founder drafts, adjudicated rationales, SHA-256 receipts, and chained audit history stay entirely in the browser session.
 
 ---
 
-## Verification & Testing
+## Jurisdictional Coverage (`43` Statutes · `22` Precedents)
+
+| Jurisdiction / Market | Key Regulations Covered | Real Precedents & Enforcement Signals |
+|---|---|---|
+| **European Union (`EU`)** | GDPR Arts. 5, 6, 7, 12, 13, 17, 21, 22, 25, 83 · ePrivacy Art. 13 · DSA Arts. 14, 25, 26, 28 · EU AI Act Art. 50 · UCPD & EmpCo `2024/825` | CNIL v. Criteo (€40M), Garante v. OpenAI, NOYB / DPA dark-pattern & opt-in enforcement |
+| **France (`FR_EU_MARKETING`)** | Loi `2023-451` (Influencer Commercial Transparency) · French Consumer Code / DGCCRF Price & Urgency Rules | CNIL v. Google (€150M cookie symmetry), DGCCRF influencer & fake-promo sweeps |
+| **United Kingdom (`UK`)** | UK GDPR & DPA 2018 · CMA Online Choice Architecture · ASA CAP Code · DMCC Act 2024 (Drip Pricing & Fake Reviews) | CMA v. Emma Sleep (urgency countdowns), ASA greenwashing rulings |
+| **United States (`US`)** | FTC Section 5 · 16 CFR Part 255 (Endorsements) · ROSCA (Negative Option / Click-to-Cancel) · FTC AI Claims · HIPAA / SEC marketing guardrails | FTC v. Epic Games ($245M dark patterns), FTC v. DoNotPay ($193k "Operation AI Comply") |
+| **India (`IN`)** | DPDP Act 2023 Secs. 5, 6, 9 · CCPA Dark Patterns Guidelines 2023 (Basket Sneaking / False Urgency) · CPA 2019 Sec. 2(28) · CCPA Greenwashing 2024 · ASCI / CCPA Influencer Rules · SEBI / RBI KFS | CCPA Dark Pattern Show-Cause Notices, CCPA / ASCI Finfluencer & Disgorgement Orders (`₹17+ Cr`), SEBI assured-return takedowns |
+
+---
+
+## Equal Access AI Disclosure (`$0.00` Runtime Cost)
+
+LaunchGate never calls paid-only proprietary APIs. Every agent uses **Groq Free Tier** open-weight models with automatic **Google AI Studio Free Tier** fallback and a deterministic **Offline Grounded Mode** (`deterministic-grounded-v1`) if no key is configured or rate limits hit.
+
+| Stage / Agent | Provider | Primary Model | Fallback Chain | Tier | Cost |
+|---|---|---|---|---|---|
+| Pre-Flight Scanner & BM25 Retriever | Local Engine | Regex + DOM Parser + BM25 | Deterministic (`43` statutes / `22` cases) | Zero-Token Local | `$0.00` |
+| Agent 1 · Claim Extractor | Groq Free Tier | `openai/gpt-oss-20b` | `openai/gpt-oss-120b` → `qwen/qwen3.8-27b` → `llama-3.1-8b-instant` → `gemini-3.5-flash-lite` → `gemini-2.5-flash` → Offline Grounded | Free Open-Weight (Gemini free fallback) | `$0.00` |
+| Agent 2 · Adversarial Red-Team Auditor | Groq Free Tier | `openai/gpt-oss-120b` | `qwen/qwen3.8-27b` → `openai/gpt-oss-20b` → `llama-3.3-70b-versatile` → `gemini-3.5-flash-lite` → `gemini-2.5-flash` → Offline Grounded | Free Open-Weight (Gemini free fallback) | `$0.00` |
+| Agent 3 · Human-Checkpoint Adjudicator | Groq Free Tier | `openai/gpt-oss-120b` | `qwen/qwen3.8-27b` → `openai/gpt-oss-20b` → `llama-3.3-70b-versatile` → `gemini-3.5-flash-lite` → `gemini-2.5-flash` → Offline Grounded | Free Open-Weight (Gemini free fallback) | `$0.00` |
+| Agent 4 · Report Compiler & Crypto Lock | Local Web Crypto | Canonical JSON + SHA-256 | Local deterministic (`crypto.subtle.digest`) | Zero-Token Local | `$0.00` |
+
+---
+
+## Before vs. After Impact (Time-Saved Breakdown)
+
+| Compliance Task | Manual Process | LaunchGate |
+|---|---|---|
+| Multi-jurisdiction statutory lookup (`43` articles across 5 regions) | 95 min | ~2 sec |
+| Dark-pattern & pre-checked consent DOM check | 45 min | ~1 sec |
+| Historical enforcement matching & attack simulation | 60 min | ~4 sec |
+| Ambiguity resolution & compliant rewrite drafting | 45 min | ~60 sec |
+| Cryptographic audit certificate & CI lock export | 25 min | ~1 sec |
+| **Total per Launch Asset** | **270 min (4.5 hrs)** | **~1.6 min (99% faster)** |
+
+---
+
+## CI Deployment Lock (`.launchgate.json`)
+
+After signing off inside the workbench, click **CI Lock** to download:
+1. `.launchgate.json` (`schema: "launchgate.ci-lock.v1"`) containing canonical `sha256` and `approvedCopySha256`
+2. `launch-copy.txt` (your exact signed launch copy)
+3. `.github/workflows/verify-launchgate.yml` (blocks PRs or deployments in GitHub Actions if shipped copy hashes no longer match the signed seal)
+
+Anyone can also verify `.launchgate.json` + `launch-copy.txt` offline in a fresh browser session via **Verify Lockfile** in the top navigation bar.
+
+---
+
+## Quick Start (Local Development)
+
+### Prerequisites
+- **Node.js 20+** and **npm 10+**
+
+### 1. Clone and install
+```bash
+git clone https://github.com/PrincePundir123/VERA-project.git
+cd VERA-project
+npm install
+```
+
+### 2. Configure environment variables *(optional — works out of the box in Offline Grounded Mode too)*
+```bash
+cp .env.example .env.local
+```
+
+Add free keys to `.env.local`:
+- **Groq Free Tier (Recommended):** Create a free key at [console.groq.com/keys](https://console.groq.com/keys) (no credit card required) → set `GROQ_API_KEY=...`
+- **Google AI Studio Free Tier (Optional Fallback):** Create a free key at [aistudio.google.com/apikey](https://aistudio.google.com/apikey) → set `GEMINI_API_KEY=...`
+
+Defaults from `.env.example`:
+```env
+GROQ_API_KEY=
+GEMINI_API_KEY=
+GROQ_REASONING_MODEL=openai/gpt-oss-120b
+GROQ_FAST_MODEL=openai/gpt-oss-20b
+GEMINI_FALLBACK_MODEL=gemini-3.5-flash-lite
+```
+
+### 3. Run the workbench
+```bash
+npm run dev
+```
+- Main 3-pane workbench: `http://localhost:3000`
+- HETIC 2026 Judge Pack & Disclosures: `http://localhost:3000/submission`
+
+---
+
+## Verification & Test Suite
+
+All deterministic scanners, BM25 retrieval weighting across EU/FR/UK/US/India, readiness scoring, gate lock enforcement, SHA-256 tamper detection, chained ledger integrity, SSRF URL guards, and independent lockfile verification are covered by automated checks:
 
 ```bash
 npx tsc --noEmit   # Strict TypeScript check
-npm test           # Vitest unit tests (37 tests across 9 files)
+npm test           # Vitest unit suite (37 tests across 9 test files)
 npm run lint       # ESLint check
 npm run build      # Production Next.js build
 ```
 
 ---
 
-## 2-Minute Vercel Deployment
+## Deployment Guide
 
-1. Push this repository to GitHub.
-2. Import the repository in [Vercel](https://vercel.com/new) (Framework Preset: **Next.js** — zero database or external services required).
-3. Under **Environment Variables**, add:
-   - `GROQ_API_KEY`
+LaunchGate is a single self-contained Next.js App Router application with zero database dependencies and built-in Node SSRF scraping routes (`/api/scrape`, `/api/audit`, `/api/adjudicate`).
+
+### Recommended: Vercel (2-Minute Serverless Deploy)
+1. Push your fork/repo to GitHub.
+2. Open [vercel.com/new](https://vercel.com/new) and import `PrincePundir123/VERA-project` (Framework Preset: **Next.js**).
+3. Add Environment Variables under **Project Settings → Environment Variables**:
+   - `GROQ_API_KEY` *(free key from Groq Console)*
    - `GROQ_REASONING_MODEL=openai/gpt-oss-120b`
    - `GROQ_FAST_MODEL=openai/gpt-oss-20b`
-   - Optional: `GEMINI_API_KEY` and `GEMINI_FALLBACK_MODEL=gemini-3.5-flash-lite`
-4. Click **Deploy**. LaunchGate deploys as a single serverless Next.js application.
+   - Optional fallback: `GEMINI_API_KEY` and `GEMINI_FALLBACK_MODEL=gemini-3.5-flash-lite`
+4. Click **Deploy**. After deployment, copy your live URL into the top link of this `README.md` and `docs/DEVPOST_SUBMISSION.md`.
+
+### Alternative Hosting Platforms
+Because `/api/scrape` uses Node's `node:dns/promises` to enforce SSRF IP blocking before making HTTP fetches, any **Node.js 20+ server or serverless runtime** works cleanly:
+- **Render (Web Service):** Connect GitHub repo → Build Command: `npm install && npm run build` → Start Command: `npm run start` → Add env vars.
+- **Railway:** Import repo → auto-detects Next.js → set env vars → generates public HTTPS URL automatically.
+- **Netlify (Next.js Runtime):** Import repo → Build Command: `npm run build` → Netlify's Next.js plugin handles `/api/*` routes on Node functions.
+- **Fly.io / Self-Hosted VPS / Docker:** Run `npm ci && npm run build && npm run start` on port `3000` with Node 20+.
+
+---
+
+## Responsible AI & Limitations
+
+- **Not Legal Advice:** LaunchGate is a pre-launch operational red-teaming and documentation aid designed to help founders spot high-frequency GTM regulatory traps early; it is not a licensed law firm or formal legal opinion.
+- **Corpus Scope:** Curated statutory retrieval covers **43** articles and **22** enforcement precedents across EU, France, UK, US, and India marketing, consumer, AI transparency, and fintech promotion rules. Domain-specific regimes (e.g., medical device approvals, GDPR Article 35 DPIAs, full securities filings) still require qualified counsel.
+- **Client-Side Privacy:** No audited copy or receipt is persisted to any backend database; `.launchgate.json` bundles and chained audit logs live strictly on the founder's device.
