@@ -7,11 +7,14 @@ import {
   ArrowUpRight,
   Clock,
   FileCheck2,
+  Github,
   History,
   Shield,
 } from "lucide-react";
 import { LockfileVerifierModal } from "@/components/LockfileVerifierModal";
 import type { RuntimeTelemetry } from "@/types/launchgate";
+
+const GITHUB_REPO_URL = "https://github.com/PrincePundir123/VERA-project";
 
 interface TopTelemetryBarProps {
   telemetry: RuntimeTelemetry | null;
@@ -137,6 +140,19 @@ export function TopTelemetryBar({
               <span>Workbench</span>
             </Link>
           )}
+
+          <span className="h-4 w-px bg-white/[0.08]" aria-hidden="true" />
+
+          <a
+            href={GITHUB_REPO_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Open LaunchGate repository on GitHub"
+            title="View source on GitHub"
+            className="flex h-7 w-7 items-center justify-center rounded-md border border-white/[0.08] bg-[#111114] text-[#A1A1AA] transition-colors hover:border-white/[0.16] hover:bg-[#18181B] hover:text-[#F4F4F5]"
+          >
+            <Github className="h-3.5 w-3.5" strokeWidth={1.75} />
+          </a>
         </div>
       </div>
     </header>
