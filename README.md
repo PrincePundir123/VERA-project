@@ -59,42 +59,6 @@ Existing LLM wrappers make this worse in two ways:
 
 ---
 
-## Judge Q&A — Anticipating Key Evaluation Questions
-
-<details open>
-<summary><strong>1. Why not just paste landing page copy into ChatGPT or Claude?</strong></summary>
-
-General chat models have no hard grounding guarantee, frequently invent statutory article numbers, cannot safely inspect live HTML DOM checkboxes, never force the founder to confront missing operational evidence, and leave zero cryptographic trail linking the approved copy to deployment. LaunchGate executes deterministic rules first, anchors every critique in real curated citations, enforces a physical sign-off lock, and exports a CI-checkable SHA-256 lockfile.
-</details>
-
-<details open>
-<summary><strong>2. How do we know the Human-Judgment Gate isn't a fake checkbox founders rubber-stamp?</strong></summary>
-
-- First, `gate-policy.ts` physically locks signing (`0 / N adjudicated`) until each individual flag moves out of `PENDING`.
-- Second, if a founder tries to dismiss a flag in **Debate** with an excuse like *"everyone does this"* or *"just ignore it"*, **Agent 3 (`adjudicator.ts`)** explicitly rejects the defense under the cited statute and forces either a real operational control (e.g., GeoIP opt-in gating) or an explicit logged Risk Override.
-- Third, Agent 2 attaches **Ambiguity Questions** specifically for facts hidden in backend code (like whether a countdown timer reads real inventory) that an LLM must never assume.
-</details>
-
-<details open>
-<summary><strong>3. What happens if Groq API keys are missing or hit rate limits during judging?</strong></summary>
-
-`llm-provider.ts` cascades automatically through Groq open-weight models (`openai/gpt-oss-120b`/`20b` → `qwen/qwen3.8-27b` → `llama-3.3-70b-versatile`) → Google AI Studio Free Tier (`gemini-3.5-flash-lite`) → **Offline Grounded Mode (`deterministic-grounded-v1`)**, which synthesizes cited findings directly from the 0-token rule engine and BM25 corpus and surfaces an unmistakable status badge in the top telemetry bar. Every demo preset works even offline.
-</details>
-
-<details>
-<summary><strong>4. How can a reviewer verify the SHA-256 approval seal outside the signing session?</strong></summary>
-
-Click **CI Lock** after signing to download `.launchgate.json` + `launch-copy.txt` + a GitHub Actions workflow (`verify-launchgate.yml`). Anyone—a judge, investor, or lawyer—can click **Verify Lockfile** in the top navigation bar across `/` or `/submission`, paste or load those files (or click **Load Sample Proof** + **Tamper 1 Char**), and verify both hashes offline via `crypto.subtle.digest`.
-</details>
-
-<details>
-<summary><strong>5. Does LaunchGate store founder marketing drafts or claim to replace lawyers?</strong></summary>
-
-No. There is zero backend database; audited drafts, rationales, and chained history stay in the user's browser session. Findings are strictly a pre-launch operational red-team and documentation workflow—not formal legal advice.
-</details>
-
----
-
 ## Product Walkthrough
 
 | Clickable Statutory Precedent (`[GDPR-Art7]`) | Mandatory Human Gate (`Agent 3 Pushback`) |
