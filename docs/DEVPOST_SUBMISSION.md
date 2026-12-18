@@ -3,7 +3,8 @@
 **Project Name:** LaunchGate — Founder GTM Geo-Compliance Red-Teamer  
 **Tagline:** Adversarial pre-launch EU/UK/US/India marketing & privacy compliance red-teaming with a mandatory Human-Judgment Pause Gate, `.launchgate.json` CI lockfile, and SHA-256 tamper-proof sign-off.  
 **Track:** AI Agents for Founders Challenge — HETIC 2026 (Including the €150 Human-Judgment Checkpoint Award Criteria)  
-**Live Demo:** `https://YOUR-VERCEL-PROJECT.vercel.app` *(replace after Vercel deployment)* · **2-Minute Pitch Script:** [docs/DEMO_SCRIPT.md](DEMO_SCRIPT.md)
+**Demo Video (YouTube):** https://youtu.be/SvsQLg4jkz0 · **GitHub Repository:** https://github.com/PrincePundir123/VERA-project  
+**Live Demo:** `https://YOUR-VERCEL-PROJECT.vercel.app` *(replace after Vercel deployment)*
 
 ---
 
@@ -46,8 +47,8 @@ Early-stage startup founders routinely ship landing pages, paid Meta ads, UPI/ca
 ## 5. Built-In Judge Pack (`/submission`)
 Visit `/submission` in the live app for the interactive SVG Architecture Diagram, live Equal Access AI Model Disclosure Table, Time-Saved Breakdown, Human vs. Agent Judgment Matrix (including EU/UK/US/India), and Responsible AI & Non-Legal-Advice Limitations Statement.
 
-## 6. 2-Minute Demo Script
-A full shot-by-shot 2-minute recording table (preset audit, Live URL DOM scraper chip, Agent 3 pushback, Redline Diff, 1-character tamper test, CI lockfile export, independent **Verify Lockfile** modal check, History drawer, and `/submission` Judge Pack) is in [`docs/DEMO_SCRIPT.md`](DEMO_SCRIPT.md).
+## 6. Video Walkthrough
+Watch the complete end-to-end walkthrough—covering preset red-teaming, Live URL DOM scraping, mandatory Human-Judgment Pause Gate (`Agent 3` pushback), inline Redline Diff, Web Crypto SHA-256 tamper proof, CI lockfile export, independent offline verification, Chained Audit History, and `/submission` Judge Pack—at **https://youtu.be/SvsQLg4jkz0**.
 
 ## 7. Verification
-All core modules—deterministic trap detection, domain-aware BM25 jurisdiction retrieval across EU/FR/UK/US/India, readiness & exposure scoring, multi-run chain integrity, independent `.launchgate.json` verification, canonical SHA-256 tamper invalidation, and human gate lock enforcement—are covered by **37 passing Vitest unit tests across 9 test files** (`npm test`) and verified with `npx tsc --noEmit`, `npm run lint`, and `npm run build`.
+All core modules—deterministic trap detection, domain-aware BM25 jurisdiction retrieval across EU/FR/UK/US/India, readiness & exposure scoring, multi-run chain integrity, independent `.launchgate.json` verification, canonical SHA-256 tamper invalidation, and human gate lock enforcement—are covered by **33 passing Vitest unit tests across 8 test files** (`npm test`) and verified with `npx tsc --noEmit`, `npm run lint`, and `npm run build`.
