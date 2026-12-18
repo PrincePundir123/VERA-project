@@ -27,3 +27,7 @@ Thumbs.db
 
 # Autonomous Demo Video Production Pipeline
 demo-video/
+
+# Local AI workspace instructions (keep repo focused on app & docs)
+GEMINI.md
+AGENTS.md
