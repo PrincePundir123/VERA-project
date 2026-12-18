@@ -4,6 +4,7 @@ Pre-launch marketing and privacy red-teaming across **EU**, **France**, **UK**, 
 
 Built for **HETIC 2026 — AI Agents for Founders Challenge** *(targeting the Human-Judgment Checkpoint track)*.
 
+- **GitHub Repository:** [github.com/PrincePundir123/VERA-project](https://github.com/PrincePundir123/VERA-project) *(linked via the persistent GitHub icon in the app header)*
 - **Architecture & Spec:** [ARCHITECTURE.md](ARCHITECTURE.md)
 - **Devpost Submission Pack:** [docs/DEVPOST_SUBMISSION.md](docs/DEVPOST_SUBMISSION.md)
 - **2-Minute Live Demo Script:** [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md)
@@ -68,6 +69,10 @@ The `/submission` route packages the interactive 6-stage architecture diagram, o
 
 ## System Architecture
 
+![LaunchGate End-to-End System Architecture](docs/screenshots/00-system-architecture.png)
+
+### Human-Judgment Pause Gate & Sign-Off Flow
+
 ```mermaid
 flowchart TB
     Input["Onboarding<br/>4 Presets · Paste Copy · SSRF-Safe URL Scraper + 3 Sample Chips"] --> Scan
@@ -85,11 +90,24 @@ flowchart TB
     Lock["6 · Agent 4 + Web Crypto SHA-256 Seal<br/>Tamper Proof · .launchgate.json + GitHub Action · Audit Chain"]
 ```
 
-### Engineering Tradeoffs Worth Noting
-- **Zero-token deterministic first:** Catching `[x]` checkboxes, hidden auto-renewals, guaranteed APY yields, and drip fees in deterministic TypeScript guarantees instant baseline accuracy even if every upstream LLM API key is missing or rate-limited.
-- **Domain-aware BM25 retrieval:** Generic keyword matching tends to over-cite AI regulations on plain retail/fintech pages. LaunchGate applies AI-citation dampening on non-AI copy while boosting climate claims (EmpCo `2024/825`, CCPA Greenwashing) and financial copy (SEBI, RBI KFS, SEC).
-- **SSRF protection in `/api/scrape`:** URL ingestion validates `http:`/`https:` schemes, rejects credentials in URLs, resolves hostnames via `node:dns/promises`, blocks loopback (`127.0.0.0/8`, `::1`), RFC1918 private subnets, CGNAT, and cloud metadata IPs (`169.254.0.0/16`) across up to 3 redirects with an 8s timeout and 1.5 MB read limit.
-- **Zero server-side data persistence:** No external database is wired. Founder drafts, adjudicated rationales, SHA-256 receipts, and chained audit history stay entirely in the browser session.
+### Every Building Block Explained (Mapped to HETIC 2026 Criteria)
+
+Each module has a single responsibility and directly reinforces HETIC's evaluation criteria—zero-cost open-weight inference, verifiable grounding, and accountable human decision-making:
+
+| Component / Module | What It Does Under the Hood | Hackathon Criterion Addressed |
+|---|---|---|
+| **SSRF-Safe Scraper** (`src/lib/scraper.ts`, `/api/scrape`) | Validates `http:`/`https:` schemes, resolves DNS via `node:dns/promises`, blocks loopback (`127.0.0.0/8`, `::1`), RFC1918 private ranges, CGNAT, and cloud metadata IPs (`169.254.0.0/16`) across up to 3 redirects, strips `<script>`/`<style>`/`<svg>`, and extracts DOM checkboxes, urgency copy, and form fields. | **Security & Production Rigor:** Lets judges scan live staging URLs safely without SSRF exposure. |
+| **Pre-Flight Rule Engine** (`src/lib/deterministic-scanner.ts`) | Runs regex and DOM checks synchronously in `<5ms` (`0` tokens) to catch `[x]` opt-ins, silent AI training clauses, fake scarcity countdowns, greenwashing slogans, HIPAA/SEC guaranteed yields, and India CCPA ₹199 checkout basket sneaking (`DET-IN-BASKET-SNEAKING-DRIP`). | **Efficiency & Guardrails:** Catches hard statutory traps deterministically before spending a single inference token. |
+| **Legal Corpus & Cases** (`src/data/legal-corpus.json`, `enforcement-cases.json`, `corpus-loader.ts`) | Stores **43 real statutory articles** and **22 historical enforcement cases** across EU, France, UK, US, and India with normalized lookup helpers so no statutory ID or penalty figure is fabricated. | **Accuracy & Real-World Scope:** Eliminates invented legal citations across 5 founder launch jurisdictions. |
+| **Domain-Aware Retriever** (`src/lib/retriever.ts`) | Scores the copy and pre-flight signals against jurisdiction-filtered laws using BM25 + tag weighting, suppressing unrelated AI articles on plain retail pages while boosting green-claims (`EmpCo 2024/825`) and fintech rules (`SEBI`, `RBI KFS`). | **Citation Precision:** Grounds downstream agents in only the relevant articles for the selected market. |
+| **Equal Access AI Router** (`src/lib/llm-provider.ts`) | Routes calls across **Groq Free Tier** (`openai/gpt-oss-20b` / `120b` → `qwen/qwen3.8-27b` → `llama-3.3-70b-versatile`) with JSON repair + Zod validation, falling back to Gemini Free Tier (`gemini-3.5-flash-lite`) or `deterministic-grounded-v1` offline synthesis. | **Equal Access AI ($0.00) & Resilience:** Zero paid APIs; guaranteed demo continuity even offline or rate-limited. |
+| **Agents 1 & 2** (`claim-extractor.ts`, `red-team-auditor.ts`, `/api/audit`) | Agent 1 extracts testable claims and compliant safeguards (`ClaimExtractionSchema`); Agent 2 simulates the chosen Regulator Persona (`MULTI_REGULATOR`, `CNIL_EU`, `DGCCRF_FR`, `FTC_US`, `CCPA_DPDP_IN`) and outputs flagged risks, precedents, and **Counter-Evidence Ambiguity Questions**. | **Agent Specialization:** Shows concrete attack scenarios while explicitly flagging what only the human founder knows. |
+| **Readiness & Gate Policy** (`readiness-score.ts`, `gate-policy.ts`) | Tracks live `0–100` readiness and active statutory exposure bands; enforces `canSignAndExport()` so lock/export stays disabled (`0 / N`) until zero findings remain `PENDING`. | **Mandatory Pause Gate (€150 Track):** Turns human oversight into a hard technical invariant, not a disclaimer. |
+| **Agent 3 Adjudicator** (`adjudicator.ts`, `/api/adjudicate`, `HumanAdjudicatorGate.tsx`) | Evaluates typed founder defenses during the Pause Gate. Explicitly pushes back on lazy excuses (*"everyone does this"*, *"just ignore"*) and logs either `CLOSED_FOUNDER_VERIFIED`, explicit `OVERRIDDEN_RISK_ACCEPTED`, or `BLOCKER_COUNSEL_REQUIRED`. | **Adversarial Human Judgment:** Prevents rubber-stamping and preserves exact decision rationale for auditability. |
+| **Compiler & Redline Diff** (`report-compiler.ts`, `RedlineDiffModal.tsx`) | Compiles clause-level diffs (struck-through originals vs. approved rewrites), builds copy-ready launch text, calculates per-audit time savings (`4.5h → ~1.6m`), and generates Markdown/PDF clearance reports. | **Founder UX & Measurable ROI:** Ships copy founders can drop straight into production with documented time savings. |
+| **Web Crypto Seal & CI Lock** (`crypto-lock.ts`, `CryptoLockPanel.tsx`) | Serializes canonical JSON and hashes the full decision (`sha256`) plus final copy (`approvedCopySha256`) using `crypto.subtle.digest`. Re-hashes live on keystroke to flag 1-character post-approval edits (`Approval Invalidated`) and exports `.launchgate.json` + `.github/workflows/verify-launchgate.yml`. | **Tamper-Evident Deployment Gate:** Ties human sign-off directly to CI/CD so unreviewed copy edits block deploys. |
+| **Offline Verifier & Hash Chain** (`lockfile-verifier.ts`, `workbench-ledger.ts`, `AuditHistoryDrawer.tsx`) | Lets any third party verify `.launchgate.json` + `launch-copy.txt` offline in `Verify Lockfile`, and links sequential signed launches into a SHA-256 hash chain with built-in chain tamper simulation. | **Verifiable Accountability:** Proves audit receipts remain independently checkable outside the signing session. |
+| **Global Header & Judge Pack** (`TopTelemetryBar.tsx`, `/submission`) | Renders live runtime model, token count, `$0.00` cost, time saved, `Verify Lockfile`, chained history count, interactive `/submission` Judge Pack, and a direct GitHub repository icon button. | **Judge Transparency:** Surfaces architecture, open-weight model disclosures, and source code in one click. |
 
 ---
 
