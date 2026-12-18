@@ -24,3 +24,6 @@ coverage/
 # OS / Editor
 .DS_Store
 Thumbs.db
+
+# Autonomous Demo Video Production Pipeline
+demo-video/
